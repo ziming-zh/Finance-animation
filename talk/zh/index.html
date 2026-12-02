@@ -1,0 +1,2193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>做市商的资本与资产价格</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="做市商缺资本时，马上成交会变贵，而做市商降杠杆时亏钱的资产要支付溢价：一步步讲清 Nagel (2012) 和 Adrian, Etula & Muir (2014)。">
+<meta property="og:title" content="做市商缺资本时，资产价格会怎样？">
+<meta property="og:description" content="做市商缺资本时，马上成交会变贵，而做市商降杠杆时亏钱的资产要支付溢价：一步步讲清 Nagel (2012) 和 Adrian, Etula & Muir (2014)。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500&display=swap">
+<style>
+/* Layout: a design-review whiteboard for one talk. A 16:9 dotted stage that steps on click,
+   with the narration set under it like a figure caption, and a rail of scenes above. */
+:root{
+  --bg:#F3F5F8; --paper:#FFFFFF; --panel:#F7F9FB; --fill:#EDF0F4; --grid:#DCE2E9;
+  --ink:#131A24; --ink-2:#465264; --ink-3:#7F8A9A; --line:#DCE1E8; --line-2:#B6C0CD;
+  --blue:#2459C7; --blue-soft:#E4ECFB; --blue-ink:#1B47A0;
+  --orange:#CC5A1C; --orange-soft:#FBEADF; --orange-ink:#9E400D;
+  --green:#1D8752; --green-soft:#E0F2E7; --green-ink:#14653D;
+  --red:#CB3030; --red-soft:#FBE4E2; --red-ink:#A12222;
+  --amber:#C68A08; --amber-soft:#FBF1D6; --amber-ink:#7E5600;
+  --on-blue:#FFFFFF; --on-amber:#1E1600;
+  --code-bg:#141A23; --code-bg-2:#1C2430; --code-line:#2E3947; --code-fg:#DCE3EC; --code-dim:#76839A;
+  --code-kw:#F38BA8; --code-str:#94D3A2; --code-fn:#8CB8FF; --code-warn:#F2C25B; --code-bad:#F38078;
+  --f-disp:"Bricolage Grotesque","Inter","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-body:"Inter","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Noto Sans SC",monospace;
+  --pw:min(100%, 1120px, max(620px, calc((100svh - 300px) * 16 / 9)));
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0F15; --paper:#11161E; --panel:#151B24; --fill:#1B222D; --grid:#1E2632;
+    --ink:#E6EBF2; --ink-2:#AAB4C2; --ink-3:#717D8E; --line:#252E3B; --line-2:#3C4757;
+    --blue:#6E9BFF; --blue-soft:#162443; --blue-ink:#B8CDFF;
+    --orange:#F0884A; --orange-soft:#38200F; --orange-ink:#FFC6A0;
+    --green:#46C487; --green-soft:#0F2C1D; --green-ink:#A6EBC6;
+    --red:#F06B64; --red-soft:#3A1717; --red-ink:#FFB8B2;
+    --amber:#EDB43C; --amber-soft:#36290A; --amber-ink:#FFDB8F;
+    --on-blue:#0B0F15; --on-amber:#1E1600;
+    --code-bg:#0A0E14; --code-bg-2:#121822; --code-line:#26303D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B0F15; --paper:#11161E; --panel:#151B24; --fill:#1B222D; --grid:#1E2632;
+  --ink:#E6EBF2; --ink-2:#AAB4C2; --ink-3:#717D8E; --line:#252E3B; --line-2:#3C4757;
+  --blue:#6E9BFF; --blue-soft:#162443; --blue-ink:#B8CDFF;
+  --orange:#F0884A; --orange-soft:#38200F; --orange-ink:#FFC6A0;
+  --green:#46C487; --green-soft:#0F2C1D; --green-ink:#A6EBC6;
+  --red:#F06B64; --red-soft:#3A1717; --red-ink:#FFB8B2;
+  --amber:#EDB43C; --amber-soft:#36290A; --amber-ink:#FFDB8F;
+  --on-blue:#0B0F15; --on-amber:#1E1600;
+  --code-bg:#0A0E14; --code-bg-2:#121822; --code-line:#26303D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 48px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* top bar */
+.bar{width:var(--pw);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding-block:16px 6px;font:500 12.5px/1.2 var(--f-mono);letter-spacing:.02em;color:var(--ink-3)}
+.bar a{text-decoration:none;color:var(--ink-2)}
+.bar a:hover{color:var(--ink)}
+
+/* player */
+.player{width:var(--pw);margin:0 auto}
+.rail{display:flex;gap:12px;align-items:flex-end;margin:10px 0 10px}
+.act{flex:var(--n) 1 0;min-width:0}
+.act-name{font:500 11px/1.2 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;transition:color .3s}
+.act.cur .act-name{color:var(--ink)}
+.segs{display:flex;gap:3px}
+.seg{flex:1;height:16px;border:0;padding:0;background:none;cursor:pointer;position:relative;border-radius:4px}
+.seg::before{content:"";position:absolute;left:0;right:0;bottom:4px;height:5px;border-radius:3px;background:var(--line)}
+.seg i{position:absolute;left:0;right:0;bottom:4px;height:5px;border-radius:3px;background:var(--ink);
+  transform-origin:left center;transform:scaleX(var(--p,0));transition:transform .45s cubic-bezier(.2,.75,.2,1)}
+.seg:hover::before{background:var(--line-2)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;background-color:var(--paper);
+  background-image:radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px);background-size:24px 24px;background-position:12px 12px;
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;box-shadow:0 1px 0 rgba(0,0,0,.02), 0 18px 50px -30px rgba(20,30,50,.35)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;visibility:hidden;transform:scale(.965) translateY(12px);
+  transition:opacity .5s ease, transform .85s cubic-bezier(.2,.75,.2,1), visibility 0s linear .6s}
+.stage svg.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .08s, transform 1s cubic-bezier(.2,.75,.2,1) .04s}
+.stage svg.leaving{transform:scale(1.035)}
+.stage.back svg{transform:scale(1.035)} .stage.back svg.active{transform:none} .stage.back svg.leaving{transform:scale(.965) translateY(12px)}
+/* a continuous cut (a scene with cont: true): the scene opens on the last one's picture, so it fades in place, without the zoom */
+.stage.cont svg,.stage.cont svg.leaving{transform:none;transition:opacity .45s ease .25s, visibility 0s linear .7s}
+.stage.cont svg.active{transform:none;transition:opacity .3s ease}
+/* a slow camera push on the scene in view */
+.cam{transform-origin:600px 338px}
+.stage svg.active .cam{animation:cam 26s cubic-bezier(.3,0,.45,1) .2s both}
+/* no push on a scene that a continuous cut follows: the next scene opens on its picture unscaled */
+.stage svg.nocam .cam{animation:none}
+/* a scene that opens close up on its core, then pulls back */
+.zoomout{transform-origin:600px 120px}
+.stage svg.active .zoomout{animation:zoomout 1.9s cubic-bezier(.45,0,.2,1) .15s both}
+@keyframes zoomout{from{transform:translate(0,190px) scale(2.3)}to{transform:none}}
+@keyframes cam{from{transform:scale(1)}to{transform:scale(1.035)}}
+/* the dot grid drifts while the story plays */
+.stage.playing{animation:drift 14s linear infinite}
+@keyframes drift{from{background-position:12px 12px}to{background-position:36px 36px}}
+/* a section tag that slides in when a new part begins */
+.flash{position:absolute;right:18px;top:14px;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 11px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(20,30,50,.45);
+  font:600 12px/1 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);
+  opacity:0;transform:translateX(18px);pointer-events:none;transition:opacity .45s ease, transform .7s cubic-bezier(.2,.75,.2,1)}
+.flash i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.flash.show{opacity:1;transform:none}
+.tick{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--blue);transform-origin:left center;transform:scaleX(0);opacity:.85;pointer-events:none}
+@keyframes tick{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hint{position:absolute;right:16px;bottom:14px;font:500 12.5px/1 var(--f-mono);color:var(--ink-3);background:var(--paper);
+  border:1px solid var(--line);border-radius:20px;padding:7px 12px;pointer-events:none;transition:opacity .5s}
+.hint.gone{opacity:0}
+
+.below{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:start;padding-top:18px}
+.cap{min-width:0}
+.eyebrow{margin:0 0 6px;font:500 11.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.cap h2{margin:0 0 8px;font:700 clamp(21px, 2.3vw, 28px)/1.15 var(--f-disp);letter-spacing:-.01em;text-wrap:balance}
+/* subtitles, on the picture like a video's, so the eye stays in one place */
+/* The frame grows a strip at its foot for them: the scene keeps its full width above it and nothing is covered. */
+.stage:not(.frame){aspect-ratio:16/10}
+.stage:not(.frame) > svg{height:90%}
+.stage.nosubs{aspect-ratio:16/9}
+.stage.nosubs > svg{height:100%}
+.narr{position:absolute;left:50%;bottom:1.6%;z-index:3;max-width:66%;margin:0;padding:.28em .75em;border-radius:8px;
+  background:rgba(12,14,18,.8);color:#fff;font:500 clamp(13px, 1.65vw, 20px)/1.4 var(--f-body);text-align:center;
+  text-wrap:balance;pointer-events:none;translate:-50% 0}
+.narr:empty,.narr.off{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.narr.swap{animation:swap .45s ease}
+@keyframes swap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ctrl{display:flex;align-items:center;gap:8px;padding-top:2px}
+.ctrl button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;min-width:42px;padding:0 12px;
+  border-radius:21px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font:600 14px/1 var(--f-body);cursor:pointer;
+  transition:background .2s, border-color .2s, transform .1s}
+.ctrl button:hover{border-color:var(--ink-3)}
+.ctrl button:active{transform:scale(.97)}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl button svg{width:16px;height:16px;fill:currentColor}
+.ctrl #play{background:var(--ink);border-color:var(--ink);color:var(--paper);padding:0 18px 0 15px;min-width:104px}
+.count{font:500 13px/1 var(--f-mono);color:var(--ink-3);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.keys{grid-column:1 / -1;margin:0;font:500 12px/1.4 var(--f-mono);color:var(--ink-3)}
+kbd{font:inherit;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink-2)}
+
+/* transcript */
+.after{width:var(--pw);margin:36px auto 0;display:grid;gap:18px}
+details.transcript{border-top:1px solid var(--line);padding-top:16px}
+details.transcript summary{cursor:pointer;font:600 15px/1.4 var(--f-body);color:var(--ink-2);list-style:none;display:flex;align-items:center;gap:10px}
+details.transcript summary::-webkit-details-marker{display:none}
+details.transcript summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line-2);border-radius:50%;font:500 15px/1 var(--f-mono);color:var(--ink-3)}
+details[open].transcript summary::before{content:"\2212"}
+.tx{max-width:68ch;padding:8px 0 0 32px}
+.tx section{margin:22px 0 0}
+.tx h3{margin:0 0 6px;font:700 19px/1.25 var(--f-disp)}
+.tx .act-h{margin:34px 0 0;font:500 11.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.tx p{margin:0 0 10px;color:var(--ink-2)}
+.tx .insight{margin:20px 0 22px;padding:4px 0 4px 20px;border-left:2px solid var(--blue);font:italic 450 22px/1.45 "Newsreader","Noto Serif SC","Songti SC",Georgia,serif;letter-spacing:-.005em;color:var(--ink)}
+html[lang^="zh"] .tx .insight{font:500 19.5px/1.65 "Noto Serif SC","Songti SC",serif;letter-spacing:.01em}
+.tx .cta-link{margin:16px 0 4px}
+.tx .cta-link a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line-2);border-radius:999px;font:600 14.5px/1.2 var(--f-body);color:var(--ink);text-decoration:none}
+.tx .cta-link a:hover{border-color:var(--blue);color:var(--blue-ink)}
+.tx .figcap{margin:2px 0 16px;font:400 13.5px/1.5 var(--f-body);color:var(--ink-3);text-align:center}
+.tx ol{margin:0 0 12px;padding-left:1.4em;color:var(--ink-2)}
+.tx li{margin:0 0 7px;padding-left:.2em}
+/* a few still pictures at the turns of the story */
+.tx .frame{margin:14px 0 6px;border-radius:12px;border:1px solid var(--line);overflow:hidden;cursor:default}
+.tx .frame *{animation:none !important;transition:none !important}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font:500 12.5px/1.5 var(--f-mono);color:var(--ink-3);border-top:1px solid var(--line);padding-top:16px}
+.foot a{text-decoration:none;color:var(--ink-2)}
+
+@media (max-width:720px){
+  .below{grid-template-columns:1fr}
+  .ctrl{order:-1;justify-content:space-between}
+  .ctrl #play{flex:1}
+  .narr{max-width:88%;bottom:1.2%}
+  .act-name{display:none}
+  .act.cur .act-name{display:block;position:absolute;visibility:hidden}
+  .keys{display:none}
+  .stage{border-radius:12px}
+  .hint{display:none}
+  .tx{padding-left:0}
+  .bar .meta{display:none}
+  .below .rotate{display:block}
+}
+.rotate{display:none;margin:10px 0 0;font:500 12px/1.4 var(--f-mono);color:var(--ink-3)}
+@media (orientation:landscape){.rotate{display:none !important}}
+.bar a{white-space:nowrap}
+
+/* ---------- stage drawing ---------- */
+.stage text{font-family:var(--f-body);fill:var(--ink)}
+.stage .ff-mono{font-family:var(--f-mono)}
+.stage .ff-disp{font-family:var(--f-disp);letter-spacing:-.01em}
+.c-ink{fill:var(--ink)} .c-ink2{fill:var(--ink-2)} .c-ink3{fill:var(--ink-3)} .c-paper{fill:var(--paper)} .c-line{fill:var(--line)} .c-line2{fill:var(--line-2)} .c-fill{fill:var(--fill)}
+.c-blue{fill:var(--blue)} .c-orange{fill:var(--orange)} .c-green{fill:var(--green)} .c-red{fill:var(--red)} .c-amber{fill:var(--amber)}
+.c-blue-ink{fill:var(--blue-ink)} .c-orange-ink{fill:var(--orange-ink)} .c-green-ink{fill:var(--green-ink)} .c-red-ink{fill:var(--red-ink)} .c-amber-ink{fill:var(--amber-ink)}
+.c-blue-soft{fill:var(--blue-soft)} .c-orange-soft{fill:var(--orange-soft)} .c-green-soft{fill:var(--green-soft)} .c-red-soft{fill:var(--red-soft)} .c-amber-soft{fill:var(--amber-soft)}
+.c-code-bg{fill:var(--code-bg)} .c-code-bg2{fill:var(--code-bg-2)} .c-code-fg{fill:var(--code-fg)} .c-code-dim{fill:var(--code-dim)} .c-code-kw{fill:var(--code-kw)}
+.c-code-str{fill:var(--code-str)} .c-code-fn{fill:var(--code-fn)} .c-code-warn{fill:var(--code-warn)} .c-code-bad{fill:var(--code-bad)}
+.stage .c-code-fg{fill:var(--code-fg)} .stage .c-code-dim{fill:var(--code-dim)} .stage .c-code-kw{fill:var(--code-kw)} .stage .c-code-str{fill:var(--code-str)}
+.stage .c-code-fn{fill:var(--code-fn)} .stage .c-code-warn{fill:var(--code-warn)} .stage .c-code-bad{fill:var(--code-bad)}
+.stage .c-ink2{fill:var(--ink-2)} .stage .c-ink3{fill:var(--ink-3)} .stage .c-paper{fill:var(--paper)}
+.stage .c-blue{fill:var(--blue)} .stage .c-orange{fill:var(--orange)} .stage .c-green{fill:var(--green)} .stage .c-red{fill:var(--red)} .stage .c-amber{fill:var(--amber)}
+.stage .c-blue-ink{fill:var(--blue-ink)} .stage .c-orange-ink{fill:var(--orange-ink)} .stage .c-green-ink{fill:var(--green-ink)} .stage .c-red-ink{fill:var(--red-ink)} .stage .c-amber-ink{fill:var(--amber-ink)}
+.ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ln.dash{stroke-dasharray:7 7}
+.s-ink{stroke:var(--ink)} .s-ink2{stroke:var(--ink-2)} .s-ink3{stroke:var(--ink-3)} .s-line{stroke:var(--line)} .s-line2{stroke:var(--line-2)} .s-paper{stroke:var(--paper)}
+.s-blue{stroke:var(--blue)} .s-orange{stroke:var(--orange)} .s-green{stroke:var(--green)} .s-red{stroke:var(--red)} .s-amber{stroke:var(--amber)}
+.s-code-dim{stroke:var(--code-dim)} .s-code-line{stroke:var(--code-line)}
+
+/* box kinds */
+.k-card>rect,.k-card>circle{fill:var(--paper);stroke:var(--line-2);stroke-width:1.5}
+.k-panel>rect{fill:var(--panel);stroke:var(--line);stroke-width:1}
+.k-tile>rect,.k-tile>circle{fill:var(--fill);stroke:var(--line);stroke-width:1}
+.k-core>rect,.k-core>circle{fill:var(--ink)} .stage .k-core text{fill:var(--paper)} .stage .k-core .bs{opacity:.72}
+.k-design>rect{fill:var(--paper);stroke:var(--blue);stroke-width:1.75} .stage .k-design .bl{fill:var(--blue-ink)}
+.k-ghost>rect{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:7 7} .stage .k-ghost text{fill:var(--ink-3)}
+.k-blue>rect,.k-blue>circle{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.5} .stage .k-blue .bl{fill:var(--blue-ink)}
+.k-orange>rect,.k-orange>circle{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.5} .stage .k-orange .bl{fill:var(--orange-ink)}
+.k-green>rect,.k-green>circle{fill:var(--green-soft);stroke:var(--green);stroke-width:1.5} .stage .k-green .bl{fill:var(--green-ink)}
+.k-red>rect,.k-red>circle{fill:var(--red-soft);stroke:var(--red);stroke-width:1.5} .stage .k-red .bl{fill:var(--red-ink)}
+.k-amber>rect,.k-amber>circle{fill:var(--amber-soft);stroke:var(--amber);stroke-width:1.5} .stage .k-amber .bl{fill:var(--amber-ink)}
+.k-solid-blue>rect,.k-solid-blue>circle{fill:var(--blue)} .stage .k-solid-blue text{fill:var(--on-blue)}
+.k-solid-amber>rect{fill:var(--amber)} .stage .k-solid-amber text{fill:var(--on-amber)} .stage .k-solid-amber .bs{opacity:.8}
+.k-solid-ink>rect{fill:var(--ink)} .stage .k-solid-ink text{fill:var(--paper)}
+.k-ring-red>rect{fill:none;stroke:var(--red);stroke-width:3}
+.k-ring-amber>rect{fill:none;stroke:var(--amber);stroke-width:2.5}
+.k-code>rect{fill:var(--code-bg)}
+.k-term>rect{fill:var(--code-bg-2);stroke:var(--code-line);stroke-width:1.2} .stage .k-term text{fill:var(--code-fg)}
+.stage .bs{fill:var(--ink-2)}
+.stage .k-red .bs,.stage .k-green .bs,.stage .k-blue .bs,.stage .k-orange .bs,.stage .k-amber .bs{fill:var(--ink-2)}
+.cta{cursor:pointer}
+.cta:hover>g>rect{filter:brightness(1.08)}
+
+/* step animation */
+.anim,.mv{transform-box:fill-box;transform-origin:center}
+.anim{opacity:0;--dl:0s;transition:opacity .5s ease var(--dl), transform var(--tt,.75s) cubic-bezier(.2,.75,.2,1) var(--dl), stroke-dashoffset var(--dur,.9s) cubic-bezier(.45,0,.25,1) var(--dl)}
+.anim.on{opacity:1;--dl:var(--d,0s)}
+.fwd .anim:not(.on){--dl:var(--xd,0s)}
+.rise{transform:translateY(16px)} .rise.on{transform:none}
+.pop{transform:scale(.86)} .pop.on{transform:none}
+.grow-x{transform:scaleX(0);transform-origin:0% 50%} .grow-x.on{transform:none}
+.grow-y{transform:scaleY(0);transform-origin:50% 100%} .grow-y.on{transform:none}
+.anim.draw{stroke-dasharray:1 1;stroke-dashoffset:1} .anim.draw.on{stroke-dashoffset:0}
+.mv{--mdl:0s;transition:transform .95s cubic-bezier(.2,.75,.2,1) var(--mdl)}
+.mv.moved{--mdl:var(--md,0s);transform:translate(var(--mx,0px),var(--my,0px)) scale(var(--ms,1))}
+.on .spin,.on.spin{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{transform-box:fill-box;transform-origin:center}
+.on .pulse,.on.pulse{animation:pulse 1.25s ease-in-out calc(var(--d,0s) + .55s) 4}
+.on .shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) var(--shd,1s) 2}
+.ripple,.burst,.hop,.tremble{transform-box:fill-box;transform-origin:center}
+.on .ripple,.on.ripple{animation:ripple 2.6s ease-out var(--rd,0s) infinite}
+.on .burst{animation:ripple 1.1s ease-out var(--rd,0s) 1 both}
+@keyframes ripple{from{transform:scale(.7);opacity:.8}to{transform:scale(2.8);opacity:0}}
+.on .flow{stroke-dasharray:5 30;animation:flow 1.4s linear infinite}
+.on .flow2{stroke-dasharray:6 22;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-35}}
+.on .flash{animation:flash 1.4s ease-out .35s 1 both}
+@keyframes flash{0%{opacity:0}18%{opacity:.22}100%{opacity:0}}
+svg[data-k="2"] .quake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) .5s 2}
+svg[data-k="0"] .hop,svg[data-k="1"] .hop,svg[data-k="3"] .hop3{animation:hop .8s ease-in-out infinite}
+.hop3{transform-box:fill-box;transform-origin:center}
+@keyframes hop{50%{transform:translateY(-9px)}}
+svg[data-k="2"] .tremble,svg[data-k="3"] .tremble{animation:tremble .18s linear infinite}
+@keyframes tremble{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.on .wiggle{transform-box:fill-box;transform-origin:50% 20%;animation:wiggle .9s ease-in-out calc(var(--d,0s) + .5s) 3}
+@keyframes wiggle{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.instant .anim,.instant .mv{transition:none !important}
+.instant .pulse,.instant .spin,.instant .shake,.instant .wiggle{animation:none !important}
+
+@media (prefers-reduced-motion: reduce){
+  .anim,.mv{transition-duration:.01s !important;transition-delay:0s !important}
+  .on .spin,.on.spin,.on .pulse,.on.pulse,.on .shake,.on .wiggle,.on .ripple,.on.ripple,.on .burst,.on .flow,.on .flow2,.on .flash,svg .quake,svg .hop,svg .tremble,.stage svg.active .cam,.stage svg.active .zoomout,.stage.playing{animation:none !important}
+  .stage svg,.stage svg.active,.stage svg.leaving{transition:none;transform:none !important}
+  .flash{transition:none}
+  .narr.swap{animation:none}
+}
+
+/* ---------- site theme: fonts and accent; change these to match the site the talk lives on ----------
+   The blog's own cool neutrals stay; only fonts and the accent are aligned with the homepage. */
+:root{
+  --accent:#1a5cff; --accent-soft:#e2eaff;
+  --f-head:"Newsreader","Noto Serif SC","Songti SC",Georgia,serif;
+  --f-ui-mono:"IBM Plex Mono",ui-monospace,Menlo,"PingFang SC","Noto Sans SC",monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --accent:#5c9dff; --accent-soft:#16264a; } }
+:root[data-theme="dark"]{ --accent:#5c9dff; --accent-soft:#16264a; }
+:focus-visible{outline-color:var(--accent)}
+.bar,.act-name,.eyebrow,.count,.keys,.foot,.tx .act-h,.hint,.flash,.rotate{font-family:var(--f-ui-mono)}
+.bar a:hover,.foot a:hover{color:var(--accent)}
+.seg i{background:var(--accent)}
+.flash i{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tick{background:var(--accent)}
+.cap h2{font:500 clamp(23px, 2.5vw, 30px)/1.15 var(--f-head);letter-spacing:-.005em}
+.tx h3{font:500 21px/1.25 var(--f-head);letter-spacing:-.005em}
+.tx p,.tx li{font-family:var(--f-head);font-size:17.5px;line-height:1.65}
+html[lang^="zh"] .tx p,html[lang^="zh"] .tx li{font-family:var(--f-body);font-size:16px}
+.tx .insight{border-left-color:var(--accent)}
+.tx .cta-link a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- full screen: the whole player (rail, stage, caption, controls) fills the screen ----------
+   .fs is set whether or not the Fullscreen API exists, so iPhone Safari gets a fixed overlay instead. */
+.player.fs{position:fixed;inset:0;z-index:50;width:100%;height:100%;margin:0;overflow:auto;background:var(--bg);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  --pw:min(100%, calc((100svh - 190px) * 16 / 10))}
+.player.fs > *{width:var(--pw);margin-inline:auto}
+.player.fs .stage.nosubs{max-width:calc((100svh - 190px) * 16 / 9)}
+.player.fs .keys,.player.fs .rotate{display:none}
+html.fs-lock,html.fs-lock body{overflow:hidden}
+
+/* language switch: always visible, the current language marked */
+.lang{display:inline-flex;align-items:center;gap:10px;margin-left:12px;padding-left:12px;border-left:1px solid var(--line-2)}
+.bar .lang a{font:500 13px/1 var(--f-ui-mono);color:var(--ink-3);padding:4px 0;border-bottom:2px solid transparent}
+.bar .lang a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent);cursor:default}
+.bar .lang a:not([aria-current]):hover{color:var(--accent)}
+@media (max-width:720px){ .bar .meta{display:inline-flex !important;align-items:center} .bar .date{display:none} .lang{margin-left:0;padding-left:0;border-left:0} }
+@media (max-width:420px){.ctrl{gap:6px}.ctrl #play{min-width:0;padding:0 12px}.count{min-width:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="/">← 主页</a>
+  <span class="meta"><span class="date">2026 年 12 月</span><nav class="lang" aria-label="Language"><a href="../" lang="en">EN</a><a href="./" aria-current="page" lang="zh-CN">中文</a></nav></span>
+</header>
+<main>
+  <section class="player" id="player" aria-label="做市商缺资本时，资产价格会怎样？动画讲解">
+    <nav class="rail" id="rail" aria-label="场景"></nav>
+    <div class="stage" id="stage" tabindex="0" role="button" aria-label="下一句" aria-describedby="narr">
+      <div class="tick" id="tick"></div>
+      <div class="flash" id="flash" aria-hidden="true"><i></i><b></b></div>
+      <div class="hint" id="hint">点击继续 →</div>
+      <p class="narr" id="narr" aria-hidden="true"></p>
+    </div>
+    <div class="below">
+      <div class="cap">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h2 id="title"></h2>
+        <p class="sr" id="narrFull" aria-live="polite"></p>
+      </div>
+      <div class="ctrl">
+        <button id="prev" type="button" aria-label="上一句"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5-1.4 1.4L2.2 8l6.9-6.9z"/></svg></button>
+        <button id="play" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" id="playIcon"><path d="M4 2.5v11l9.5-5.5z"/></svg><span id="playText">Play</span></button>
+        <button id="next" type="button" aria-label="下一句"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5 1.4 1.4L13.8 8 6.9 1.1z"/></svg></button>
+        <button id="snd" type="button" aria-label="声音开" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true" id="sndIcon"><path d="M1.5 5.8h3L8.8 2.3v11.4L4.5 10.2h-3z"/><path d="M11 5.3a3.8 3.8 0 0 1 0 5.4M12.9 3.4a6.5 6.5 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button id="fs" type="button" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="count" id="count"></span>
+      </div>
+      <p class="rotate">把手机横过来，画面更大。滑动或点击逐步播放。</p>
+      <p class="keys"><kbd>→</kbd> 或点击：下一句 &nbsp;·&nbsp; <kbd>←</kbd> 上一句 &nbsp;·&nbsp; <kbd>P</kbd> 播放或暂停 &nbsp;·&nbsp; <kbd>M</kbd> 声音开关 &nbsp;·&nbsp; <kbd>C</kbd> 字幕开关 &nbsp;·&nbsp; <kbd>F</kbd> 全屏</p>
+    </div>
+  </section>
+  <div class="after">
+    <footer class="foot">
+      <span>Nagel (2012), Review of Financial Studies</span>
+      <span>Adrian, Etula &amp; Muir (2014), Journal of Finance</span>
+    </footer>
+  </div>
+</main>
+<script>
+"use strict";
+/* ---------- SVG helpers. Every scene is drawn in a 1200 x 675 box. ----------
+   s: visible from step s · x: hidden from step x · d: delay (s) · fx: rise|pop|draw|grow-x|grow-y
+   m: moved from step m (mx, my, ms, md) · count/type: numbers that count, text that types */
+const NS = "http://www.w3.org/2000/svg";
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function at(o = {}, base = "") {
+  const isA = o.s != null || o.x != null;
+  let a = "";
+  if (o.s != null) a += ` data-s="${o.s}"`;
+  if (o.x != null) a += ` data-x="${o.x}"`;
+  if (o.m != null) a += ` data-m="${o.m}"`;
+  if (o.count != null) a += ` data-count="${o.count}" data-from="${o.from ?? 0}" data-fmt="${esc(o.fmt || "{}")}" data-dur="${o.cdur || 1200}" data-dec="${o.dec || 0}"`;
+  if (o.type) a += ` data-type="1" data-dur="${o.tdur || 900}"`;
+  if (o.act) a += ` data-act="${o.act}"`;
+  let st = "";
+  if (isA) st += `--d:${o.d || 0}s;`;
+  if (o.xd) st += `--xd:${o.xd}s;`;
+  if (o.dur) st += `--dur:${o.dur}s;`;
+  if (o.tt) st += `--tt:${o.tt}s;`;
+  if (o.m != null) st += `--mx:${o.mx || 0}px;--my:${o.my || 0}px;--ms:${o.ms ?? 1};--md:${o.md || 0}s;`;
+  if (o.st) st += o.st;
+  if (st) a += ` style="${st}"`;
+  const c = [base, o.fx, o.m != null ? "mv" : "", o.c].filter(Boolean).join(" ");
+  if (c) a += ` class="${c}"`;
+  return a;
+}
+/* group; a group that both fades and moves is split in two, so the two transforms never fight */
+function G(inner, o = {}) {
+  const anim = o.s != null || o.x != null;
+  if (o.m != null && anim) {
+    const { m, mx, my, ms, md, ...rest } = o;
+    return `<g${at(rest)}><g${at({ m, mx, my, ms, md })}>${inner}</g></g>`;
+  }
+  return `<g${at(o)}>${inner}</g>`;
+}
+function T(x, y, str, o = {}) {
+  const lines = Array.isArray(str) ? str : [str];
+  const size = o.size || 20, lh = (o.lh || 1.3) * size;
+  const base = ["t", o.f && "ff-" + o.f, o.col && "c-" + o.col].filter(Boolean).join(" ");
+  let a = ` x="${x}" y="${y}" font-size="${size}"`;
+  if (o.a) a += ` text-anchor="${o.a}"`;
+  if (o.w) a += ` font-weight="${o.w}"`;
+  if (o.ls) a += ` letter-spacing="${o.ls}"`;
+  if (o.it) a += ` font-style="italic"`;
+  const fmt = l => (o.raw ? l : esc(l));
+  const inner = lines.length === 1 ? fmt(lines[0])
+    : lines.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${fmt(l)}</tspan>`).join("");
+  return `<text${a}${at(o, base)}>${inner}</text>`;
+}
+function B(x, y, w, h, label, o = {}) {
+  const k = o.k || "card", r = o.r ?? 12, size = o.size || 20, ss = o.ss || Math.round(size * 0.78);
+  const lines = label == null || label === "" ? [] : (Array.isArray(label) ? label : [label]);
+  const sub = o.sub == null ? [] : (Array.isArray(o.sub) ? o.sub : [o.sub]);
+  const lh = size * 1.22, slh = ss * 1.32, gap = sub.length && lines.length ? 5 : 0;
+  const total = lines.length * lh + sub.length * slh + gap;
+  let cy = y + h / 2 - total / 2;
+  const left = o.a === "start", tx = left ? x + (o.pad ?? 18) : x + w / 2, anc = left ? "start" : "middle";
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"${o.dash ? ' stroke-dasharray="7 7"' : ""}/>`;
+  const fmt = l => (o.raw ? l : esc(l));
+  lines.forEach((l, i) => {
+    const c = cy + lh * (i + 0.5);
+    s += `<text class="t bl${o.f ? " ff-" + o.f : ""}" x="${tx}" y="${(c + size * 0.35).toFixed(1)}" font-size="${size}" font-weight="${o.w || 600}" text-anchor="${anc}">${fmt(l)}</text>`;
+  });
+  cy += lines.length * lh + gap;
+  sub.forEach((l, i) => {
+    const c = cy + slh * (i + 0.5);
+    s += `<text class="t bs${o.sf ? " ff-" + o.sf : ""}" x="${tx}" y="${(c + ss * 0.35).toFixed(1)}" font-size="${ss}" text-anchor="${anc}">${fmt(l)}</text>`;
+  });
+  return `<g${at(o, "k-" + k)}>${s}${o.extra || ""}</g>`;
+}
+function P(d, o = {}) {
+  const base = ["ln", "s-" + (o.col || "line2"), o.dash ? "dash" : ""].filter(Boolean).join(" ");
+  let a = ` d="${d}"`;
+  if (o.fx === "draw") a += ` pathLength="1"`;
+  // the width goes in the style: an attribute would lose to .ln's stroke-width
+  const oo = o.sw ? { ...o, st: `stroke-width:${o.sw}px;` + (o.st || "") } : o;
+  return `<path${a}${at(oo, base)}/>`;
+}
+const L = (x1, y1, x2, y2, o = {}) => P(`M${x1} ${y1}L${x2} ${y2}`, o);
+function head(x, y, deg, o = {}) {
+  const z = o.hs || 12;
+  return `<path d="M0 0L${-z} ${-z / 2}L${-z} ${z / 2}Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})" class="c-${o.col || "ink"}"/>`;
+}
+function headAnim(o, extra) {
+  if (o.s == null && o.x == null) return {};
+  return { s: o.s, x: o.x, d: (o.d || 0) + (o.dash ? 0.2 : (o.dur || 0.9) * extra) };
+}
+function AR(x1, y1, x2, y2, o = {}) {
+  const ang = Math.atan2(y2 - y1, x2 - x1), z = o.hs || 12;
+  const ex = x2 - Math.cos(ang) * z * 0.8, ey = y2 - Math.sin(ang) * z * 0.8;
+  const line = P(`M${x1} ${y1}L${ex.toFixed(1)} ${ey.toFixed(1)}`, { ...o, fx: o.fx ?? (o.dash ? undefined : "draw") });
+  return line + G(head(x2, y2, ang * 180 / Math.PI, o), headAnim(o, 0.75));
+}
+function ARC(p, o = {}) {
+  const [x1, y1, a, b, c, d, x2, y2] = p;
+  const deg = Math.atan2(y2 - d, x2 - c) * 180 / Math.PI;
+  const line = P(`M${x1} ${y1}C${a} ${b} ${c} ${d} ${x2} ${y2}`, { ...o, fx: o.fx ?? (o.dash ? undefined : "draw") });
+  return line + G(head(x2, y2, deg, o), headAnim(o, 0.85));
+}
+const CK = (x, y, z = 14, col = "green", o = {}) =>
+  P(`M${x - z * 0.5} ${y + z * 0.02}L${x - z * 0.14} ${y + z * 0.38}L${x + z * 0.55} ${y - z * 0.42}`, { sw: 3, ...o, col });
+const XX = (x, y, z = 14, col = "red", o = {}) =>
+  P(`M${x - z * 0.4} ${y - z * 0.4}L${x + z * 0.4} ${y + z * 0.4}M${x + z * 0.4} ${y - z * 0.4}L${x - z * 0.4} ${y + z * 0.4}`, { sw: 3, ...o, col });
+function circ(cx, cy, r, o = {}) {
+  return `<circle cx="${cx}" cy="${cy}" r="${r}"${at(o, o.k ? "" : "c-" + (o.col || "ink"))}/>`;
+}
+function badge(cx, cy, r, kind, o = {}) { // filled disc with a check or a cross
+  const disc = `<circle cx="${cx}" cy="${cy}" r="${r}" class="c-${kind === "ok" ? "green" : kind === "bad" ? "red" : "amber"}"/>`;
+  const mark = kind === "ok" ? CK(cx, cy, r * 0.95, "paper", { sw: 2.6 }) : XX(cx, cy, r * 0.85, "paper", { sw: 2.6 });
+  return G(disc + mark, o);
+}
+function cycle(cx, cy, r, col, sw = 3) { // a round arrow, for "it changes"
+  const a0 = -50 * Math.PI / 180, a1 = 230 * Math.PI / 180;
+  const p = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 1 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="ln s-${col}" stroke-width="${sw}"/>` +
+    head(x1, y1, a1 * 180 / Math.PI + 90, { col, hs: r * 0.62 });
+}
+function warn(cx, cy, z = 18, col = "red") { // warning triangle
+  return `<path d="M${cx} ${cy - z * 0.62}L${cx + z * 0.62} ${cy + z * 0.48}L${cx - z * 0.62} ${cy + z * 0.48}Z" class="c-${col}" stroke-linejoin="round"/>` +
+    `<rect x="${cx - 1.4}" y="${cy - z * 0.24}" width="2.8" height="${z * 0.42}" rx="1.2" class="c-paper"/>` +
+    `<circle cx="${cx}" cy="${cy + z * 0.3}" r="1.7" class="c-paper"/>`;
+}
+function codeWall(x, y, w, h, seed = 7, rows = 30) { // a minimap of a large file
+  let r = seed;
+  const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  const lh = (h - 28) / rows;
+  let s = "";
+  for (let i = 0; i < rows; i++) {
+    let cx = x + 18 + Math.floor(rnd() * 4) * 16;
+    const yy = y + 16 + i * lh, n = 1 + Math.floor(rnd() * 3);
+    for (let j = 0; j < n && cx < x + w - 40; j++) {
+      const ww = Math.min(x + w - 18 - cx, 18 + rnd() * 120);
+      const c = ["c-code-dim", "c-code-kw", "c-code-str", "c-code-fn"][rnd() < 0.55 ? 0 : 1 + Math.floor(rnd() * 3)];
+      s += `<rect x="${cx.toFixed(1)}" y="${yy.toFixed(1)}" width="${ww.toFixed(1)}" height="${(lh * 0.46).toFixed(1)}" rx="2" class="${c}" opacity=".7"/>`;
+      cx += ww + 8;
+    }
+  }
+  return s;
+}
+function pointer(x, y) { // mouse cursor, tip at (x, y)
+  return `<path d="M${x} ${y}l0 24l6.5 -6l4.6 10l4 -1.8l-4.5 -9.8l8.6 0z" class="c-ink" stroke="var(--paper)" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+/* ---------- the story ---------- */
+/* Acts group scenes on the rail. RAIL holds the short names shown above the stage. */
+const ACTS = ["问题", "即时性的价格", "测量它", "从一个价格到所有价格", "检验杠杆因子", "答案"];
+const RAIL = ["问题", "即时性", "证据", "理论", "检验", "答案"];
+const PARTS = [];
+const SCENES = [];
+const scene = o => SCENES.push(o);
+function chapter(n) { return ""; }
+
+/* ---------- every number shown or said is computed, or recorded from the papers, here ---------- */
+const r0 = v => String(Math.round(v));
+const fx2 = v => v.toFixed(2), fx1 = v => v.toFixed(1), fx3 = v => v.toFixed(3);
+const th = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// the running example: one dealer, one stock at $100 (made up)
+const P0 = 100, SALE = 10;                    // $ per share; $m sold
+const PHI = 0.10, IG = 0.20;                  // price move in $ per $1m of imbalance: information (φ), inventory (1/γ)
+const D_INFO = PHI * SALE, D_INV = IG * SALE, D_ALL = D_INFO + D_INV;   // 1, 2, 3
+const P_SALE = P0 - D_ALL, P_NEXT = P0 - D_INFO;                         // 97, 99
+const MARGIN = 0.5;                           // the paper's 50% margin (Reg T)
+const GAIN = D_INV / P_SALE * 100, ROC = GAIN / MARGIN;                  // ≈2%, ≈4%
+const IG2 = 2 * IG, D_INV2 = IG2 * SALE, D_ALL2 = D_INFO + D_INV2, P_SALE2 = P0 - D_ALL2;   // 0.4, 4, 5, 95
+const GAIN2 = D_INV2 / P_SALE2 * 100, ROC2 = GAIN2 / MARGIN;           // ≈4%, ≈8%
+const SQ2PI = Math.sqrt(2 * Math.PI), EABS = Math.sqrt(2 / Math.PI), KAPPA = 1 / EABS;   // 2.5, 0.80, 1.25
+const cents = v => r0(v * 100);
+// Nagel (2012): Table 1 panel B, Table 2, Table 3, and the text
+const N_MEAN = [0.29, 0.17, 0.01, 0.02], N_SHARPE = [9.58, 4.91, 0.44, 0.26], N_WORST = [2.27, -1.28, -7.87, -52];
+const B_VIX = [0.22, 0.18, 0.15, 0.16, 0.13, 0.10, 0.07, 0.05, 0.04], SE_VIX = [0.02, 0.02, 0.01, 0.02, 0.02, 0.02, 0.02, 0.02, 0.01];
+const A_IND = -0.08, R2D = 0.07, R2M = 0.56, VIX_HI = 60;
+const SQ250 = Math.sqrt(250);                 // one daily VIX unit ≈ 16 points
+const IND_HI = A_IND + B_VIX[6] * VIX_HI / SQ250;   // industry reversals at VIX 60
+const B_SR = [0.13, 0.13, 0.08], TENFOLD = 10;
+// the dealer's balance sheet (made up)
+const BS_A = 200, BS_E = 10, BS_D = BS_A - BS_E, HC = 0.05;
+const LEV = BS_A / BS_E, LEVMAX = 1 / HC;                               // 20, 20
+const SHOCK = 0.02, HC2 = 0.10;
+const LOSS = BS_A * SHOCK, E2 = BS_E - LOSS, LEVMAX2 = 1 / HC2;          // 4, 6, 10
+const A2 = E2 * LEVMAX2, SELL = BS_A - LOSS - A2, D2 = A2 - E2;          // 60, 136, 54
+// two states and the stochastic discount factor M (made up)
+const PN = 0.8, PS = 0.2, MN = 0.9, MS = 1.4, EM = PN * MN + PS * MS;    // E[M] = 1
+const RS = -18, RN = -PS * MS * RS / (PN * MN), ER = PN * RN + PS * RS;  // 7, 2
+// M = a − b·ln(leverage), through (20, 0.9) and (10, 1.4)
+const Bm = (MS - MN) / Math.log(LEV / LEVMAX2), Am = MN + Bm * Math.log(LEV), LAM = Bm / EM;
+const ELL = PN * Math.log(LEV) + PS * Math.log(LEVMAX2);
+const COV = PN * Math.log(LEV) * RN + PS * Math.log(LEVMAX2) * RS - ELL * ER;
+const ER_CHECK = LAM * COV;                                              // gives back 2
+// Adrian, Etula & Muir (2014): Tables I, II, III, IV, V/VI, and the noise argument
+const FF_A = 2075, FF_L = 1973, FF_E = FF_A - FF_L, FF_LEV = FF_A / FF_E;   // 102, ≈20
+const CORR = [0.73, -0.37, -0.16, 0.18];
+const FITS = [["CAPM", 0.10, 3.39], ["FF3", 0.16, 3.16], ["5 因子", 0.81, 0.66], ["杠杆", 0.77, 0.12], ["杠杆 + 大盘", 0.78, -0.19]];
+const LAMS = [62.21, 55.8, 69.7, 52.9], NOISE = 6, LAM_TR = LAMS[0] / NOISE;
+const N_PORT = [25, 10, 6], N_ALL = N_PORT[0] + N_PORT[1] + N_PORT[2];   // 41
+// the leverage factor in the two states (the example, continued): f = Δ ln(leverage), measured from its mean
+const LN2 = Math.log(LEV / LEVMAX2);                                     // 0.69: leverage halves
+const FS = [0, -LN2], EF = PN * FS[0] + PS * FS[1];
+const VARF = PN * (FS[0] - EF) ** 2 + PS * (FS[1] - EF) ** 2;            // 0.077
+const MCHK = [1 - Bm * (FS[0] - EF), 1 - Bm * (FS[1] - EF)];             // M = 1 − b·f gives back 0.9 and 1.4
+const SWING = RN - RS, BETA = SWING / 100 / LN2;                         // 25 points over 0.69: β ≈ 0.36
+const LAMB = Bm / EM * VARF * 100, ER_BETA = BETA * LAMB;                // λ ≈ 5.5% a quarter; λ·β gives back 2
+// AEM Table III (all 41 portfolios, % a year), Table IV (dropping the two problem portfolios), Tables V–VI (by group)
+const MODELS = ["CAPM", "FF3", "FF3 + Mom", "5 因子", "杠杆", "杠杆 + 大盘"];
+const INTER = [3.39, 3.16, 1.06, 0.66, 0.12, -0.19];
+const MAPE = [[2.62, 1.81, 1.05, 1.01, 1.16, 1.11], [3.05, 3.75, 1.47, 1.48, 1.79, 1.85], [1.83, 1.59, 0.17, 0.17, 0.37, 0.26]];
+const MAPE_TOT = [6.00, 5.41, 2.08, 1.66, 1.31, 1.36], CHI2 = [174.5, 167.5, 111.5, 110.2, 67.9, 68.9];
+const AVG_ER = 6.45, T_LAM = 3.12;
+const PDROP = [[0.0, 0.0, 0.0, 0.9], [0.0, 26.8, 18.1, 87.5]];          // χ² p-value, %: five factors, leverage
+const BYSET = [["规模–价值", "FF3", 0.68, 0.74], ["规模–动量", "FF3 + Mom", 0.84, 0.51], ["美国国债", "收益率曲线水平", 0.78, 0.85]];
+// the total miss is the average miss over the 41 portfolios plus the intercept's: check the recorded table adds up
+MAPE_TOT.forEach((t, j) => {
+  const avg = (N_PORT[0] * MAPE[0][j] + N_PORT[1] * MAPE[1][j] + N_PORT[2] * MAPE[2][j]) / N_ALL;
+  if (Math.abs(avg + Math.abs(INTER[j]) - t) > 0.02) throw new Error("the MAPE table does not add up for " + MODELS[j]);
+});
+
+/* ---------- drawing helpers for this story ---------- */
+const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const nf = o => ({ ...o, fx: undefined, dur: undefined });
+// a formula: _{sub} and ^{sup}
+function fm(str, size) {
+  const e = esc(str), d = (0.3 * size).toFixed(1), u = (0.4 * size).toFixed(1), z = Math.round(size * 0.66);
+  return e.replace(/([_^])\{([^}]*)\}/g, (m, k, t) => k === "_" ?
+    `<tspan dy="${d}" font-size="${z}">${t}</tspan><tspan dy="-${d}"> </tspan>` :
+    `<tspan dy="-${u}" font-size="${z}">${t}</tspan><tspan dy="${u}"> </tspan>`);
+}
+const FX = (x, y, str, o = {}) => T(x, y, fm(str, o.size || 24), { raw: true, ...o });
+// an element carried between scenes: drawn inside frame F = [x, y, w, h], placed in box [x, y, w] (null: where drawn)
+const FRAME = F => `<rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}" fill="none" stroke="none"/>`;
+function put(inner, F, box) {
+  if (!box) return FRAME(F) + inner;
+  const s = box[2] / F[2], h = F[3] * s;
+  return `<g transform="translate(${(box[0] + box[2] / 2).toFixed(1)} ${(box[1] + h / 2).toFixed(1)}) scale(${s.toFixed(4)}) translate(${-(F[0] + F[2] / 2)} ${-(F[1] + F[3] / 2)})">${FRAME(F)}${inner}</g>`;
+}
+function carry(inner, F, from, to, o = {}) {
+  const fb = from || [F[0], F[1], F[2]], tb = to || [F[0], F[1], F[2]];
+  const fh = F[3] * fb[2] / F[2], tH = F[3] * tb[2] / F[2];
+  const mx = (tb[0] + tb[2] / 2) - (fb[0] + fb[2] / 2), my = (tb[1] + tH / 2) - (fb[1] + fh / 2);
+  return G(put(inner, F, from), { m: o.m ?? 0, mx: +mx.toFixed(1), my: +my.toFixed(1), ms: +(tb[2] / fb[2]).toFixed(4), md: o.md ?? 0.3, ...(o.g || {}) });
+}
+
+/* the price of one stock around the sale */
+const CX0 = 150, CX1 = 770, CB = 525, DX = [260, 470, 690];
+const py = p => 230 + (P0 - p) * 50;
+function priceAxes(o = {}) {
+  let s = L(CX0, CB, CX1, CB, { col: "line2", sw: 2, ...o });
+  ["之前", "卖出当天", "第二天"].forEach((t, i) => { s += T(DX[i], CB + 27, t, { size: 17, a: "middle", col: "ink3", ...o }); });
+  return s;
+}
+function pricePath(pLow, o = {}) {
+  const a = o.pre || {}, b = o.drop || {}, c = o.up || {}, l = o.lab || {}, col = o.col || "ink", lab = !o.nolab;
+  let s = L(CX0, py(P0), DX[0], py(P0), { col, sw: 3.5, ...a }) + circ(DX[0], py(P0), 6, { col, ...nf(a) });
+  if (lab) s += T(DX[0], py(P0) - 18, "$" + P0, { f: "disp", size: 22, w: 700, a: "middle", ...nf(a) });
+  s += P(`M${DX[0]} ${py(P0)}L${DX[1]} ${py(pLow)}`, { col, sw: 3.5, ...b }) + circ(DX[1], py(pLow), 6, { col, ...nf(b) });
+  if (lab) s += T(DX[1], py(pLow) + 34, "$" + pLow, { f: "disp", size: 22, w: 700, a: "middle", ...nf(l) });
+  s += P(`M${DX[1]} ${py(pLow)}L${DX[2]} ${py(P_NEXT)}L${CX1} ${py(P_NEXT)}`, { col, sw: 3.5, ...c }) + circ(DX[2], py(P_NEXT), 6, { col, ...nf(c) });
+  if (lab) s += T(DX[2], py(P_NEXT) - 18, "$" + P_NEXT, { f: "disp", size: 22, w: 700, a: "middle", ...nf(c) });
+  return s;
+}
+function payBracket(pLow, o = {}) {
+  const x = DX[2] + 34;
+  return P(`M${x - 8} ${py(pLow)}H${x}V${py(P_NEXT)}H${x - 8}`, { col: "orange", sw: 3, ...o }) +
+    T(x + 14, (py(pLow) + py(P_NEXT)) / 2 - 2, "+$" + r0(P_NEXT - pLow), { f: "disp", size: 24, w: 800, col: "orange-ink", ...nf(o) }) +
+    T(x + 14, (py(pLow) + py(P_NEXT)) / 2 + 22, "做市商的报酬", { size: 17, w: 700, col: "orange-ink", ...nf(o) });
+}
+/* the drop split into its two parts */
+const SPX = 900, F_SPLIT = [880, 222, 300, 166];
+function splitBar(o = {}) {
+  const a = o.info || {}, b = o.inv || {};
+  return B(SPX - 8, py(P0), 16, py(P_NEXT) - py(P0), "", { k: "solid-blue", r: 3, ...a }) +
+    T(SPX + 24, 254, "信息：−$" + D_INFO, { size: 21, w: 700, col: "blue-ink", ...a }) +
+    T(SPX + 24, 276, "卖方可能知道坏消息", { size: 16, col: "ink3", ...a }) +
+    B(SPX - 8, py(P_NEXT), 16, py(P_SALE) - py(P_NEXT), "", { k: "solid-amber", r: 3, st: "", ...b }) +
+    T(SPX + 24, 326, "库存：−$" + D_INV, { size: 21, w: 700, col: "orange-ink", ...b }) +
+    T(SPX + 24, 350, "承担风险的报酬", { size: 16, col: "ink3", ...b });
+}
+const THUMB_SPLIT = [935, 52, 230];
+/* the model's boxes */
+const IMB = (o = {}) => B(520, 150, 300, 100, "订单失衡", { k: "tile", size: 23, sub: "x = y + z", ...o });
+const DLR = (o = {}) => B(520, 360, 300, 100, "做市商买入", { k: "core", size: 23, sub: "γ × (预期价值 − 价格)", ...o });
+const F_EQI = [630, 325, 190, 160], F_EQV = [850, 325, 190, 160];
+const eqInfo = (o = {}) => B(640, 330, 170, 76, "φ · x", { k: "blue", size: 28, f: "disp", ...o }) +
+  T(725, 432, "信息", { size: 19, w: 700, a: "middle", col: "blue-ink", ...nf(o) }) +
+  T(725, 470, "$" + fx2(PHI) + " × (−" + SALE + ") = −$" + D_INFO, { size: 17, a: "middle", col: "ink2", ...nf(o.v || o) });
+const eqInv = (o = {}) => B(860, 330, 170, 76, "x ÷ γ", { k: "orange", size: 28, f: "disp", ...o }) +
+  T(945, 432, "库存", { size: 19, w: 700, a: "middle", col: "orange-ink", ...nf(o) }) +
+  T(945, 470, "$" + fx2(IG) + " × (−" + SALE + ") = −$" + D_INV, { size: 17, a: "middle", col: "ink2", ...nf(o.v || o) });
+const RET_BOX = (o = {}) => B(800, 250, 360, 96, "第二天：E[收益] = −x ÷ γ", { k: "orange", size: 21, sub: "这里：+$" + D_INV, ...o });
+const F_RET = [800, 250, 360, 96];
+const F_FORM = [230, 300, 740, 56];
+const FORM = (o = {}) => FX(600, 334, "每 $1 资本的收益  →  √(2π) · σ_{x} ÷ γ", { f: "disp", size: 32, w: 700, a: "middle", ...o });
+/* yesterday's returns, the strategy and the dealers' hidden inventory */
+const RY = [-3.0, 1.2, -0.8, 2.6, -1.6, 0.4, 2.8, -2.2, 1.0, -0.4];          // % vs. the market (sums to 0)
+const HALF = RY.reduce((a, v) => a + Math.abs(v), 0) / 2;                  // ½Σ|r|: $1 long, $1 short
+const W = RY.map(v => -v / HALF);
+const INV = [2.4, -1.0, 0, -2.2, 1.4, -0.2, 0, 1.8, -0.8, 0.4].map(v => v / HALF);
+const NEWS = [2, 6];
+const sxs = i => 175 + i * 92;
+const down = v => v < 0 ? { st: "transform-origin:50% 0%" } : {};
+const F_REV = [300, 506, 600, 42], REV_HEAD = [60, 34, 380];
+const REV = (o = {}) => T(600, 536, "反转收益  →  ρ × 做市商收益", { f: "disp", size: 26, w: 700, a: "middle", ...o });
+/* Nagel's Figure 1, redrawn by eye: [year, reversal % per day, VIX] (three-month averages, approximate) */
+const FIG1 = [[1998.0, .35, 22], [1998.25, .52, 21], [1998.5, .62, 24], [1998.75, .66, 38], [1999.0, .55, 33], [1999.25, .45, 27], [1999.5, .38, 24], [1999.75, .25, 25],
+  [2000.0, .20, 23], [2000.25, .45, 26], [2000.5, .58, 24], [2000.8, .71, 23], [2001.0, .62, 27], [2001.25, .45, 27], [2001.5, .35, 22], [2001.75, .38, 31], [2002.0, .30, 23],
+  [2002.25, .33, 22], [2002.5, .44, 35], [2002.7, .47, 38], [2003.0, .35, 32], [2003.25, .30, 26], [2003.5, .24, 21], [2003.75, .20, 18], [2004.0, .19, 17], [2004.25, .17, 16],
+  [2004.5, .16, 15], [2004.75, .15, 15], [2005.0, .15, 13], [2005.25, .14, 14], [2005.5, .12, 12], [2005.75, .12, 13], [2006.0, .11, 12], [2006.25, .10, 14], [2006.5, .09, 14],
+  [2006.75, .08, 11], [2007.0, .07, 11], [2007.25, .08, 14], [2007.5, .12, 20], [2007.75, .20, 24], [2008.0, .28, 26], [2008.25, .27, 23], [2008.5, .35, 23], [2008.75, .82, 50],
+  [2008.9, .87, 58], [2009.0, .72, 50], [2009.25, .45, 40], [2009.5, .34, 28], [2009.75, .30, 24], [2010.0, .25, 21], [2010.25, .30, 26], [2010.5, .22, 28]];
+const xr = t => 120 + (t - 1998) / 12.5 * 960, yr = v => 470 - v * 340, yv = v => 470 - v / 75 * 340;
+const F_CHART = [70, 100, 1075, 405];
+function vixChart(o = {}) {
+  const a = o.axes || {}, r = o.rev || {}, v = o.vix || {}, e = o.ev || {};
+  let s = L(120, 470, 1080, 470, { col: "line2", sw: 2, ...a });
+  [0.2, 0.4, 0.6, 0.8].forEach(t => { s += L(120, yr(t), 1080, yr(t), { col: "line", sw: 1, ...a }) + T(110, yr(t) + 5, t.toFixed(1) + "%", { size: 14, a: "end", col: "orange-ink", ...a }); });
+  [15, 30, 45, 60].forEach(t => { s += T(1090, yv(t) + 5, String(t), { size: 14, col: "ink3", ...a }); });
+  for (let y = 1998; y <= 2010; y += 2) s += T(xr(y), 494, String(y), { size: 15, a: "middle", col: "ink3", ...a });
+  s += T(110, 118, "%/天", { size: 14, a: "end", col: "orange-ink", ...a }) + T(1090, 118, "VIX", { size: 14, col: "ink3", ...a });
+  s += P("M" + FIG1.map(p => xr(p[0]).toFixed(1) + " " + yr(p[1]).toFixed(1)).join("L"), { col: "orange", sw: 3, ...r });
+  s += P("M" + FIG1.map(p => xr(p[0]).toFixed(1) + " " + yv(p[2]).toFixed(1)).join("L"), { col: "ink3", sw: 2.5, dash: true, ...v });
+  s += T(xr(1998.75), yr(0.66) - 14, "LTCM", { size: 16, w: 700, a: "middle", ...e });
+  s += T(xr(2000.8), yr(0.71) - 14, "纳斯达克崩盘", { size: 16, w: 700, a: "middle", ...e });
+  s += T(xr(2008.9), yr(0.87) - 14, "2008", { size: 16, w: 700, a: "middle", ...e });
+  s += T(xr(2006.9), 463, "2007：低于 0.2%", { size: 15, a: "middle", col: "orange-ink", ...e });
+  return s;
+}
+const COEF = (o = {}) => B(140, 220, 300, 96, "b = " + fx2(B_VIX[0]), { k: "orange", size: 32, f: "disp", sub: "每单位：√250 ≈ " + r0(SQ250) + " 个 VIX 点", ss: 17, ...o });
+const F_COEF = [140, 220, 300, 96];
+/* the nine VIX coefficients */
+const DCX = [220, 280, 340, 440, 500, 560, 660, 720, 780], yc = b => 470 - b * 1100, F_DOTS = [150, 170, 680, 345];
+function dots(o = {}) {
+  let s = L(190, 470, 820, 470, { col: "line2", sw: 2 });
+  [0.1, 0.2].forEach(t => { s += L(190, yc(t), 820, yc(t), { col: "line", sw: 1 }) + T(180, yc(t) + 5, t.toFixed(1), { size: 14, a: "end", col: "ink3" }); });
+  s += T(180, 475, "0", { size: 14, a: "end", col: "ink3" });
+  B_VIX.forEach((b, i) => {
+    const e = 1.96 * SE_VIX[i] * 1100;
+    s += G(L(DCX[i], yc(b) - e, DCX[i], yc(b) + e, { col: "orange", sw: 2.5 }) + circ(DCX[i], yc(b), 8, { col: "orange" }), { ...o, d: (o.d || 0) + i * 0.12 });
+  });
+  [["成交价", 280], ["报价中点", 500], ["行业组合", 720]].forEach(([t, x]) => { s += T(x, 500, t, { size: 16, a: "middle", col: "ink2" }); });
+  return s;
+}
+const SR_B = (o = {}) => B(700, 420, 420, 84, "(B) 风险的价格上升", { k: "green", size: 22, sub: "+" + fx2(B_SR[0]) + " 夏普 / VIX 点", ...o });
+const F_SRB = [700, 420, 420, 84];
+/* a balance sheet: assets | debt + capital, bottom at y = 470 */
+function bsheet(x0, A, D, E, k, o = {}, lab = {}) {
+  const hA = A * k, hD = D * k, hE = E * k, top = 470 - hA;
+  let s = B(x0, top, 120, hA, "", { k: "blue", r: 4, ...o });
+  s += B(x0 + 136, 470 - hD, 120, hD, "", { k: "tile", r: 4, ...o }) + B(x0 + 136, top, 120, hE, "", { k: "solid-amber", r: 3, ...o });
+  s += T(x0 + 60, top + Math.min(hA / 2, 60) + 6, lab.a || ["资产", "$" + A + "m"], { size: 18, w: 700, a: "middle", col: "blue-ink", lh: 1.2, ...nf(o) });
+  if (hD > 50) s += T(x0 + 196, 470 - hD / 2 + 6, lab.d || ["负债", "$" + D + "m"], { size: 18, w: 700, a: "middle", col: "ink2", lh: 1.2, ...nf(o) });
+  s += T(x0 + 264, top + Math.max(hE, 14) / 2 + 6, lab.e || "资本 $" + E + "m", { size: 18, w: 700, col: "amber-ink", ...nf(o) });
+  return s;
+}
+const SHEET1 = (o = {}) => bsheet(120, BS_A, BS_D, BS_E, 1.5, o);
+const SPARE = (o = {}) => B(500, 400, 360, 100, "$1 资本保住 $" + LEVMAX2 + " 资产", { k: "orange", size: 20, sub: "一美元不止值一美元", ...o });
+const F_SPARE = [500, 400, 360, 100];
+const F_SDF = [330, 512, 540, 42];
+const SDF = (o = {}) => FX(600, 542, "E[R] = −Cov(M, R) ÷ E[M]", { f: "disp", size: 30, w: 700, a: "middle", ...o });
+function mBars(o = {}) {
+  let s = B(760, 520 - MN * 100, 80, MN * 100, "", { k: "tile", r: 4, ...o }) + B(900, 520 - MS * 100, 80, MS * 100, "", { k: "red", r: 4, ...o });
+  s += T(800, 540, "正常 " + MN, { size: 16, a: "middle", col: "ink2", ...nf(o) }) + T(940, 540, "紧缩 " + MS, { size: 16, w: 700, a: "middle", col: "red", ...nf(o) });
+  s += T(870, 368, "做市商的 M", { size: 18, w: 700, a: "middle", ...nf(o) });
+  return s;
+}
+const F_MB = [720, 346, 300, 204];
+/* M against dealer leverage */
+const xl = Lv => 140 + (Math.log(Lv) - Math.log(5)) / (Math.log(40) - Math.log(5)) * 460, ym = m => 470 - (m - 0.4) / 1.4 * 320;
+const LAMBOX = (o = {}) => B(660, 430, 500, 110, ["λ > 0：做市商降杠杆时", "亏钱的资产要多付"], { k: "orange", size: 21, sub: "待检验的因子：Δ ln(杠杆)", ...o });
+const F_LAMBOX = [660, 430, 500, 110];
+/* schematic scatters */
+function scatter(cx, cy, w, h, slope, seed, n, o = {}) {
+  const r = rnd(seed); let s = "";
+  for (let i = 0; i < n; i++) {
+    const x = (r() + r() + r() - 1.5) * 1.15, y = slope * x + (r() + r() - 1) * 0.55;
+    s += circ(cx + x * w / 4, cy - y * h / 4, 4.5, { col: o.col || "ink2", st: "fill-opacity:.55" });
+  }
+  return s;
+}
+function panel(x, y, w, h, title, o = {}) {
+  return L(x, y + h / 2, x + w, y + h / 2, { col: "line2", sw: 1.5, ...o }) + L(x + w / 2, y, x + w / 2, y + h, { col: "line2", sw: 1.5, ...o }) +
+    T(x + w / 2, y - 12, title, { size: 20, w: 700, a: "middle", ...o }) +
+    T(x + w, y + h / 2 + 22, "资产增长 →", { size: 14, a: "end", col: "ink3", ...o }) +
+    T(x + w / 2 + 8, y + 14, "杠杆增长 ↑", { size: 14, col: "ink3", ...o });
+}
+const F_TABLE = [100, 455, 1000, 90];
+function theoryTable(o = {}) {
+  return T(120, 484, "融资约束（Brunnermeier–Pedersen）", { size: 19, ...o }) + T(640, 484, "顺周期", { size: 19, col: "ink2", ...o }) + T(900, 484, "λ > 0", { f: "disp", size: 22, w: 700, col: "green-ink", ...o }) +
+    T(120, 526, "股本资本约束（He–Krishnamurthy）", { size: 19, ...o }) + T(640, 526, "逆周期", { size: 19, col: "ink2", ...o }) + T(900, 526, "λ < 0", { f: "disp", size: 22, w: 700, col: "red", ...o });
+}
+const F_LEVF = [540, 135, 600, 90];
+const LEVF = (o = {}) => FX(560, 176, "LevFac_{t} = Δ ln(杠杆_{t})", { f: "disp", size: 30, w: 700, ...o }) +
+  T(560, 212, "季度数据 · 只用过去的数据剔除季节性", { size: 17, col: "ink3", ...nf(o) });
+/* the second pass */
+const F_PASS2 = [560, 120, 590, 350];
+function pass2(o = {}) {
+  const r = rnd(41), X0 = 690, Y0 = 440, sx = 380, sy = 280; let s = "";
+  s += L(X0, Y0, X0 + 420, Y0, { col: "line2", sw: 2, ...o }) + L(X0, Y0, X0, 160, { col: "line2", sw: 2, ...o });
+  s += T(X0 + 420, Y0 + 24, "杠杆 β →", { size: 15, a: "end", col: "ink3", ...o }) + T(X0 + 8, 168, "平均收益", { size: 15, col: "ink3", ...o });
+  s += T(X0 + 210, 140, "第二步 · 跨组合", { size: 18, w: 700, a: "middle", ...o });
+  s += L(X0, Y0 - 12, X0 + 400, Y0 - 12 - 0.62 * 400, { col: "orange", sw: 3, ...o });
+  for (let i = 0; i < 14; i++) {
+    const b = 0.08 + i / 14 * 0.9, e = i === 6 ? 0.13 : (((i * 7) % 5) - 2) * 0.025, x = X0 + b * sx * 1.05, yl = Y0 - 12 - 0.62 * b * sx * 1.05, y = yl - e * sy;
+    s += circ(x, y, 6, { col: i === 6 ? "red" : "ink2", ...o });
+    if (i === 6) s += L(x, yl, x, y + 7, { col: "red", sw: 2.5, ...o }) + T(x - 12, y + 4, "定价误差", { size: 15, w: 700, a: "end", col: "red", ...o });
+  }
+  s += T(X0 + 330, Y0 - 250, "斜率 = λ", { size: 18, w: 700, col: "orange-ink", ...o });
+  s += T(X0 - 8, Y0 - 8, "截距 ≈ 0？", { size: 15, a: "end", col: "ink2", ...o });
+  return s;
+}
+
+/* realized vs. predicted average returns: a schematic after AEM Fig. 1 */
+const F_RS = [790, 118, 372, 420];
+function realized(anim) {
+  const a = (k, d = 0, fx) => anim ? { s: k, d, fx } : {};
+  const X0 = 800, Y0 = 470, sc = 19, px = v => X0 + (v + 4) * sc, pyy = v => Y0 - (v + 4) * sc;
+  let s = L(X0, Y0, X0 + 18 * sc, Y0, { col: "line2", sw: 2, ...a(2) }) + L(X0, Y0, X0, Y0 - 18 * sc, { col: "line2", sw: 2, ...a(2) });
+  s += L(px(-4), pyy(-4), px(13.5), pyy(13.5), { col: "line2", sw: 1.5, dash: true, ...a(2) });
+  s += T(X0 + 18 * sc, Y0 + 22, "预测值，%/年", { size: 14, a: "end", col: "ink3", ...a(2) }) + T(X0 + 8, Y0 - 18 * sc + 12, "实际值", { size: 14, col: "ink3", ...a(2) });
+  const r = rnd(23); let pts = "";
+  for (let i = 0; i < 39; i++) { const v = i < 6 ? 0.4 + i * 0.35 : -2 + (i - 6) / 33 * 14.5, e = (r() + r() - 1) * 1.1; pts += circ(px(v), pyy(v + e), 4.5, { col: i < 6 ? "blue" : "ink2", st: "fill-opacity:.65" }); }
+  s += G(pts, a(2, 0.3));
+  s += circ(px(5.5), pyy(10.6), 7, { col: "red", ...a(2, 1.4, "pop") }) + T(px(5.5) - 10, pyy(10.6) - 12, "Mom 10（过去的赢家）", { size: 14, w: 700, a: "middle", col: "red", ...a(2, 1.4) });
+  s += circ(px(6.3), pyy(1.4), 7, { col: "red", ...a(2, 1.8, "pop") }) + T(px(6.3) + 12, pyy(1.4) + 5, "S1B1（小盘成长股）", { size: 14, w: 700, col: "red", ...a(2, 1.8) });
+  s += T(976, 526, "示意图，参照 Adrian, Etula & Muir (2014) 图1", { size: 12, a: "middle", col: "ink3", ...a(2) });
+  return s;
+}
+
+/* AEM's Figure 2, schematic: the standardized leverage factor, quarterly 1968–2009, with its largest plunges */
+const HX = t => 110 + (t - 1968) / 42 * 640, HY = v => 290 - v * 42;
+const PLUNGE = [[1974.5, -3.2], [1987.75, -3.6], [1994.75, -4.3], [2008.75, -4.6]];
+function history(o = {}) {
+  const r = rnd(11), pts = [];
+  for (let q = 0; q < 168; q++) {
+    const t = 1968 + q / 4, p = PLUNGE.find(p => Math.abs(p[0] - t) < 0.01);
+    pts.push(HX(t).toFixed(1) + " " + HY(p ? p[1] : (r() + r() + r() - 1.5) * 1.5).toFixed(1));
+  }
+  let s = "";
+  [2, 0, -2, -4].forEach(v => {
+    s += L(110, HY(v), 750, HY(v), { col: v ? "line" : "line2", sw: v ? 1 : 1.5, ...o });
+    s += T(100, HY(v) + 5, v > 0 ? "+" + v : v < 0 ? "−" + -v : "0", { size: 14, a: "end", col: "ink3", ...o });
+  });
+  for (let y = 1970; y <= 2010; y += 10) s += T(HX(y), 516, String(y), { size: 15, a: "middle", col: "ink3", ...o });
+  s += P("M" + pts.join("L"), { col: "blue", sw: 2, ...o });
+  return s;
+}
+const ring = (x, y, r, o = {}) => P(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`, { sw: 2.5, ...o });
+/* the beta-pricing form the test estimates */
+const F_BETAF = [380, 476, 440, 76];
+const BETAF = (o = {}) => B(380, 476, 440, 76, fm("E[R^{e}] = λ · β", 30), { k: "orange", f: "disp", size: 30, raw: true, ...o });
+/* the traded price of leverage risk */
+const F_LAMTR = [745, 458, 370, 74];
+const LAMTR = (o = {}) => T(930, 490, r0(LAMS[0]) + "% ÷ " + NOISE + " ≈ " + r0(LAM_TR) + "%/年", { f: "disp", size: 30, w: 800, a: "middle", col: "orange", ...o }) +
+  T(930, 522, "跟踪信号的组合", { size: 16, a: "middle", col: "ink3", ...nf(o), d: (o.d || 0) + 0.6 });
+
+/* Every scene keeps exactly this shape: the voice and Chinese build scripts find scenes by it.
+     id: "x", act: N, title: "...",
+     steps: [ one narration string per step ],
+     svg() { ... }
+   cont: true goes before id, on the same line: the scene opens on the last one's picture.            */
+
+/* 0 · the question */
+scene({
+  id: "start", act: 0, title: "做市商缺资本时，资产价格会怎样？",
+  steps: [
+    "金融市场里，很多交易的另一边都站着一个做市商：它用自己的资产负债表，从卖方手里买进，再卖给买方。这次只问一个问题：当这些做市商缺资本的时候，它们交易的资产，价格会怎样？"
+  ],
+  svg() {
+    let s = "";
+    s += T(80, 190, ["做市商缺资本时，", "资产价格", "会怎样？"], { f: "disp", size: 60, w: 750, lh: 1.12, s: 0, d: 0.1, fx: "rise" });
+    s += T(84, 420, "Nagel (2012) · Adrian, Etula & Muir (2014)", { f: "mono", size: 17, col: "ink3", ls: 1.2, s: 0, d: 0.4 });
+    const btn = B(80, 470, 236, 58, "播放故事", { k: "solid-blue", r: 29, size: 20, a: "start", pad: 58 }) +
+      `<path d="M104 487v24l20-12z" class="c-paper"/>`;
+    s += G(btn, { s: 0, d: 0.6, act: "play", c: "cta" });
+    return s;
+  }
+});
+
+/* 1 · a trade with a dealer */
+scene({
+  id: "immediacy", act: 1, title: "现在就卖，等于付钱请做市商替你等",
+  steps: [
+    "先看一笔交易。一只基金今天必须卖出1000万美元的某只股票，可今天想买的人不多。于是它卖给做市商，做市商先把股票接下来，等买家回来再卖出去。",
+    "做市商只肯打折接盘：股价从100美元跌到97美元。第二天，买家陆续回来，跌掉的一部分又涨了回来，股价回到99美元。",
+    "涨回来的这2美元，就是做市商随时准备接盘的报酬。它是即时性的价格：想马上成交，就得付这笔钱。2007到2009年的危机里，很多市场上这个价格急剧上升，交易员说，流动性蒸发了。"
+  ],
+  svg() {
+    let s = "";
+    s += B(70, 70, 240, 86, "基金", { k: "card", size: 24, sub: "今天必须卖 $" + SALE + "m", s: 0, fx: "pop" });
+    s += AR(312, 113, 446, 113, { s: 0, d: 0.5, sw: 2.5 });
+    s += T(379, 98, "$" + SALE + "m 股票", { size: 16, a: "middle", col: "ink3", s: 0, d: 0.5 });
+    s += B(450, 70, 240, 86, "做市商", { k: "core", size: 24, sub: "买入并持有", s: 0, d: 0.7, fx: "pop" });
+    s += AR(692, 113, 826, 113, { s: 1, d: 1.8, sw: 2.5 });
+    s += B(830, 70, 240, 86, "买家", { k: "card", size: 24, sub: "第二天回来", s: 1, d: 1.9, fx: "pop" });
+    s += priceAxes({ s: 0, d: 1 });
+    s += pricePath(P_SALE, { pre: { s: 0, d: 1.1 }, drop: { s: 1, fx: "draw", dur: 0.9 }, lab: { s: 1, d: 0.8 }, up: { s: 1, d: 1.6, fx: "draw", dur: 0.9 } });
+    s += T(392, 300, "−$" + D_ALL, { f: "disp", size: 22, w: 700, col: "red", s: 1, d: 0.6 });
+    s += payBracket(P_SALE, { s: 2, d: 0.2 });
+    s += B(860, 382, 290, 86, "即时性的价格", { k: "orange", size: 23, sub: "马上成交的代价", s: 2, d: 1, fx: "pop" });
+    s += T(1005, 506, "2007–09：急剧上升", { size: 19, w: 700, a: "middle", col: "red", s: 2, d: 2.2 });
+    return s;
+  }
+});
+
+/* 2 · two reasons for the drop */
+scene({
+  cont: true, id: "two-causes", act: 1, title: "价格下跌有两种原因",
+  steps: [
+    "股价为什么跌了3美元？原因可能有两个。第一，做市商不知道基金为什么要卖，说不定它掌握了坏消息。所以做市商会调低对股票价值的估计，这里调低了1美元。",
+    "第二，就算完全没有消息，一下子拿着1000万美元的同一只股票，风险也很大，做市商要为承担这份风险收钱。这就是库存部分，这里是2美元。",
+    "第二天涨回来的，恰好就是库存部分。危机里，两部分都可能变大。Nagel 的论文《Evaporating Liquidity》要测的，是库存部分涨了多少，又能不能提前预见。"
+  ],
+  svg() {
+    let s = priceAxes() + pricePath(P_SALE);
+    s += L(DX[0] + 12, py(P0), SPX - 14, py(P0), { col: "line2", dash: true, s: 0, d: 0.3 });
+    s += L(DX[1] + 12, py(P_SALE), SPX - 14, py(P_SALE), { col: "line2", dash: true, s: 0, d: 0.3 });
+    s += splitBar({ info: { s: 0, d: 0.7 }, inv: { s: 1 } });
+    s += payBracket(P_SALE);
+    s += B(SPX - 18, py(P_NEXT) - 8, 36, py(P_SALE) - py(P_NEXT) + 16, "", { k: "ring-amber", r: 8, s: 2, d: 0.6, fx: "pop" });
+    s += T(SPX - 14, 430, ["Nagel (2012)：这部分", "涨了多少？"], { size: 20, w: 700, col: "orange-ink", lh: 1.25, s: 2, d: 1 });
+    return s;
+  }
+});
+
+/* 3 · the model's traders */
+scene({
+  cont: true, id: "dealer", act: 1, title: "预期收益每多一美元，做市商就多买 γ 股",
+  steps: [
+    "为了把两部分分开，论文搭了一个小模型。每天有两类交易者下单。流动性交易者买卖是出于自身原因，比如基金要应付赎回。知情交易者能提前一天看到明天的一部分消息，并据此交易。",
+    "把他们的订单加起来，就是订单失衡 x。在我们的例子里，x 是负1000万美元：整体来看，市场在卖。",
+    "另一边站着做市商。只有价格低于它对股票价值的预期时，它才买，而且买多少和这个差距成正比：预期收益每多一美元，就多买 γ 股。",
+    "为什么成正比？对常绝对风险厌恶，也就是 CARA 的投资者来说，如果收益服从正态分布，最优头寸就是预期收益除以风险厌恶系数乘方差。所以 γ 等于风险厌恶系数乘方差的倒数，衡量的是做市商承担风险的能力。股票风险越大，或者做市商资本越少、风控越紧，γ 就越小。"
+  ],
+  svg() {
+    let s = carry(splitBar(), F_SPLIT, null, THUMB_SPLIT, { md: 0.2 });
+    s += B(70, 90, 340, 92, "流动性交易者", { k: "card", size: 23, sub: "出于自身原因交易：z", s: 0, d: 0.9, fx: "pop" });
+    s += B(70, 220, 340, 92, "知情交易者", { k: "blue", size: 23, sub: "提前一天看到消息：y", s: 0, d: 1.6, fx: "pop" });
+    s += AR(412, 136, 516, 186, { s: 1 }) + AR(412, 266, 516, 216, { s: 1, d: 0.1 });
+    s += IMB({ s: 1, d: 0.4, fx: "pop" });
+    s += T(670, 288, "这里：x = −$" + SALE + "m", { f: "disp", size: 21, w: 700, a: "middle", col: "red", s: 1, d: 1.1 });
+    s += AR(670, 302, 670, 356, { s: 2 });
+    s += DLR({ s: 2, d: 0.3, fx: "pop" });
+    s += B(858, 300, 316, 140, ["γ = 1 ÷", "(风险厌恶 × 方差)"], { k: "orange", size: 21, sub: "承担风险的能力", s: 3, fx: "pop" });
+    s += T(1016, 480, "风险 ↑ 或资本 ↓ 时变小", { size: 17, a: "middle", col: "ink2", s: 3, d: 0.9 });
+    return s;
+  }
+});
+
+/* 4 · market clearing */
+scene({
+  cont: true, id: "impact", act: 1, title: "市场出清把跌幅拆成 φ 和 1/γ 两部分",
+  steps: [
+    "现在让做市商站到订单失衡的另一边。市场要出清，做市商就得把失衡全部接下来，所以它买入负 x。公众卖出时，做市商收盘时就背着这笔库存。",
+    "做市商认为股票值多少钱？它知道订单流里混着知情和不知情的订单，所以像做回归一样解读订单流：每一美元的失衡，让它对明天消息的估计变动 φ。φ 等于消息和订单流的协方差，除以订单流的方差，所以订单流里知情交易越多，φ 就越大。",
+    "让做市商的需求等于负 x，解出价格。跌幅分成两项：φ 乘 x 来自信息，x 除以 γ 来自库存。",
+    "在例子里，每一百万美元的失衡，φ 是10美分，γ 的倒数是20美分。所以这笔1000万美元的卖单，让价格因信息跌1美元，因库存跌2美元，正是开头那样的拆分。"
+  ],
+  svg() {
+    let s = put(splitBar(), F_SPLIT, THUMB_SPLIT);
+    s += G(IMB(), { m: 0, mx: -450, my: -30, md: 0.3 });
+    s += G(DLR(), { m: 0, mx: -450, my: -30, md: 0.3 });
+    s += AR(220, 224, 220, 326, { s: 0, d: 1.2 });
+    s += T(236, 268, ["市场出清：", "做市商买入 −x"], { size: 18, w: 700, lh: 1.25, s: 0, d: 1.3 });
+    s += FX(450, 150, "做市商对消息的估计 = φ · x", { size: 22, s: 1 });
+    s += FX(450, 196, "φ = Cov(消息, x) ÷ Var(x)", { size: 22, s: 1, d: 0.6 });
+    s += FX(472, 234, "= βσ_{δ}^{2} ÷ (β^{2}σ_{δ}^{2} + σ_{z}^{2})", { size: 20, col: "ink2", s: 1, d: 0.9 });
+    s += T(450, 270, "知情订单越多，φ 越大", { size: 17, col: "ink3", s: 1, d: 1.4 });
+    s += B(430, 330, 160, 76, "P − v", { k: "tile", size: 28, f: "disp", s: 2, fx: "pop" });
+    s += T(615, 380, "=", { f: "disp", size: 32, w: 700, a: "middle", s: 2, d: 0.2 });
+    s += T(835, 380, "+", { f: "disp", size: 32, w: 700, a: "middle", s: 2, d: 0.5 });
+    s += eqInfo({ s: 2, d: 0.3, fx: "pop", v: { s: 3 } }) + eqInv({ s: 2, d: 0.6, fx: "pop", v: { s: 3, d: 0.4 } });
+    s += B(THUMB_SPLIT[0] - 10, THUMB_SPLIT[1] - 8, THUMB_SPLIT[2] + 20, F_SPLIT[3] * THUMB_SPLIT[2] / F_SPLIT[2] + 16, "", { k: "ring-amber", r: 10, s: 3, d: 1.2, fx: "pop" });
+    return s;
+  }
+});
+
+/* 5 · only the inventory part comes back */
+scene({
+  cont: true, id: "rebound", act: 1, title: "只有库存部分会涨回来",
+  steps: [
+    "再跟着价格走到第二天。因信息跌的那1美元，是做市商对真实消息的最好猜测。平均来说，消息确实会兑现，股票确实少值1美元，所以这部分跌幅会留下来。",
+    "因库存跌的那2美元不一样。做市商把股票转手之后，就不需要再为持有它收钱了，这部分折价消失，价格反弹。在模型里，第二天收益唯一能预测的部分，是负 x 除以 γ，这里就是涨2美元。",
+    "所以，被卖盘压下去的价格往往会涨回来，被买盘推上去的价格往往会跌回去：收益是负自相关的。这笔预期中的反弹，就是做市商的报酬。如果做市商的承受能力无限大，也就是 γ 无穷大，就根本不需要反弹。"
+  ],
+  svg() {
+    let s = carry(eqInfo(), F_EQI, null, [826, 36, 146], { md: 0.1 }) + carry(eqInv(), F_EQV, null, [996, 36, 146], { md: 0.1 });
+    s += priceAxes({ s: 0, d: 0.6 }) + pricePath(P_SALE, { pre: { s: 0, d: 0.7 }, drop: { s: 0, d: 0.7 }, lab: { s: 0, d: 0.7 }, up: { s: 0, d: 0.7 } });
+    s += L(DX[1] + 10, py(P_NEXT), CX1, py(P_NEXT), { col: "blue", sw: 2.5, dash: true, s: 0, d: 1.6 });
+    s += L(DX[0], py(P_NEXT), DX[1] - 10, py(P_NEXT), { col: "blue", sw: 2.5, dash: true, s: 0, d: 1.6 });
+    s += T(CX0 + 6, py(P_NEXT) - 10, "价值：−$" + D_INFO + " 留下", { size: 17, w: 700, col: "blue-ink", s: 0, d: 1.8 });
+    s += AR(DX[2] + 34, py(P_SALE) - 4, DX[2] + 34, py(P_NEXT) + 6, { col: "orange", sw: 3.5, s: 1, d: 0.3 });
+    s += T(DX[2] + 46, (py(P_SALE) + py(P_NEXT)) / 2 + 8, "+$" + D_INV, { f: "disp", size: 24, w: 800, col: "orange-ink", s: 1, d: 0.8 });
+    s += RET_BOX({ s: 1, d: 1.2, fx: "pop" });
+    s += T(980, 392, "收益：负自相关", { size: 17, w: 700, a: "middle", col: "ink2", s: 2 });
+    s += B(800, 416, 360, 76, "γ → ∞：没有反弹", { k: "tile", size: 22, s: 2, d: 0.8, fx: "pop" });
+    return s;
+  }
+});
+
+/* 6 · return per dollar of capital */
+scene({
+  cont: true, id: "per-dollar", act: 1, title: "做市商的收益，是流动性的价格乘以流动性的需求",
+  steps: [
+    "这笔反弹，折算到做市商每一美元资本上是多少？论文假设保证金比例是50%，这是美国融资买股票的规定：1000万美元的头寸，做市商自己出一半，其余借来。头寸上约2%的预期收益，折算到资本上就是约4%。",
+    "现在看很多只股票，每只都有自己的失衡。失衡越大，反弹越大，头寸也越大，所以预期收益随 x 的平方增长，而资本只随 x 的大小增长。对正态分布的失衡取平均，就得到做市商每一美元资本的收益：根号二π，约等于2.5，乘以 σx 再除以 γ。",
+    "可以把它读成价格乘以数量。γ 的倒数是流动性的价格：每一美元的失衡，价格要移动多少，做市商才肯接。σx 是失衡的典型大小，代表对流动性的需求。",
+    "危机会让两者一起上升。假设做市商的承受能力减半，γ 的倒数翻倍，变成每一百万美元40美分。同样的卖单会让价格跌5美元，做市商预期涨回4美元，资本收益约8%。与此同时，被迫卖出的投资者更多，σx 也在上升。"
+  ],
+  svg() {
+    let s = carry(RET_BOX(), F_RET, null, [60, 36, 300], { md: 0.1 });
+    s += T(120, 182, "头寸：$" + SALE + "m 股票", { size: 19, w: 700, s: 0, d: 0.6 });
+    s += B(120, 196, 250, 60, "资本 $" + r0(SALE * MARGIN) + "m", { k: "solid-amber", r: 6, size: 19, s: 0, d: 0.8, fx: "grow-x" });
+    s += B(370, 196, 250, 60, "借入 $" + r0(SALE * (1 - MARGIN)) + "m", { k: "tile", r: 6, size: 19, s: 0, d: 1.1, fx: "grow-x" });
+    s += AR(636, 226, 716, 226, { s: 0, d: 1.5 });
+    s += B(724, 180, 420, 92, "头寸收益 ≈ " + r0(GAIN) + "%", { k: "orange", size: 21, sub: "资本收益 ≈ " + r0(ROC) + "%", s: 0, d: 1.7, x: 3, fx: "pop" });
+    s += B(724, 180, 420, 92, "危机：头寸收益 ≈ " + r0(GAIN2) + "%", { k: "red", size: 21, sub: "资本收益 ≈ " + r0(ROC2) + "%", s: 3, d: 0.6, fx: "pop" });
+    s += FORM({ s: 1, fx: "rise" });
+    s += T(600, 372, "收益随 x² 增长，资本随 |x| 增长；x 服从正态时 E|x| ≈ " + fx2(EABS) + " σx", { size: 17, a: "middle", col: "ink3", s: 1, d: 0.8 });
+    s += B(190, 420, 380, 96, "流动性的价格：1 ÷ γ", { k: "orange", size: 22, sub: "每 $1 失衡带来的价格变动", s: 2, fx: "pop" });
+    s += B(630, 420, 380, 96, "流动性的需求：σx", { k: "card", size: 22, sub: "失衡的典型大小", s: 2, d: 0.6, fx: "pop" });
+    s += T(380, 408, "危机：×2 → $" + fx2(IG2) + " / $1m", { size: 17, w: 700, a: "middle", col: "red", s: 3 });
+    s += T(820, 408, "危机：↑", { size: 17, w: 700, a: "middle", col: "red", s: 3, d: 1.6 });
+    return s;
+  }
+});
+
+/* 7 · the reversal strategy */
+scene({
+  cont: true, id: "proxy", act: 1, title: "买入昨天的输家，就复制了做市商的账本",
+  steps: [
+    "用这个收益，就能直接衡量流动性的价格。可外人看不到做市商的库存，人人都看得到的，是昨天的收益。昨天比大盘跌得多的股票，多半是被公众卖出的，所以做市商很可能正拿着它。",
+    "于是可以构造一个策略：买入昨天的输家，卖出昨天的赢家，每只股票的仓位和它相对大盘的涨跌幅成正比，再缩放成多头一美元、空头一美元。它持有的，大致就是做市商持有的。这就是短期反转策略。",
+    "不过它只是一份带噪声的副本。有些股票的涨跌来自消息，背后没有订单失衡，这些股票不会反弹。所以策略的收益，是做市商的收益乘上一个缩小系数 ρ，也就是昨天收益和做市商库存之间的相关系数。只要 ρ 大体稳定，策略收益就会跟着做市商的收益一起涨落。"
+  ],
+  svg() {
+    let s = carry(FORM(), F_FORM, null, [300, 30, 600], { md: 0.1 });
+    s += T(130, 138, "昨天：每只股票的收益减去大盘收益", { size: 18, w: 700, col: "ink2", s: 0, d: 0.5 });
+    s += L(130, 226, 1080, 226, { col: "line2", sw: 1.5, s: 0, d: 0.5 });
+    RY.forEach((v, i) => {
+      const h = Math.abs(v) * 18;
+      s += B(sxs(i) - 22, v > 0 ? 226 - h : 226, 44, h, "", { k: v < 0 ? "red" : "tile", r: 3, s: 0, d: 0.7 + i * 0.06, fx: "grow-y", ...down(-v) });
+      s += T(sxs(i), v > 0 ? 226 - h - 8 : 226 + h + 18, (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%", { size: 14, a: "middle", col: "ink3", s: 0, d: 1.1 });
+    });
+    s += T(130, 326, "做市商的库存：看不到", { size: 18, w: 700, col: "ink3", s: 0, d: 1.4, x: 1 });
+    s += T(130, 326, "反转策略：买输家，卖赢家", { size: 18, w: 700, col: "orange-ink", s: 1 });
+    s += L(130, 410, 1080, 410, { col: "line2", sw: 1.5, s: 0, d: 1.4 });
+    RY.forEach((v, i) => { s += B(sxs(i) - 22, 358, 44, 104, "?", { k: "ghost", r: 4, size: 22, s: 0, d: 1.5 + i * 0.04, x: 1 }); });
+    W.forEach((w, i) => { const h = Math.abs(w) * 150; s += B(sxs(i) - 22, w > 0 ? 410 - h : 410, 44, h, "", { k: w > 0 ? "solid-amber" : "orange", r: 3, s: 1, d: 0.3 + i * 0.06, fx: "grow-y", ...down(w) }); });
+    s += T(600, 492, "合计：多头 $1，空头 $1", { size: 17, a: "middle", col: "ink3", s: 1, d: 1.2 });
+    INV.forEach((v, i) => { const h = Math.max(Math.abs(v) * 150, 2); s += B(sxs(i) - 27, v >= 0 ? 410 - h : 410, 54, h, "", { k: "ghost", r: 3, s: 2, d: 0.2 + i * 0.05 }); });
+    NEWS.forEach((i, j) => { s += XX(sxs(i) - 8, 292, 14, "red", { s: 2, d: 1.2 + j * 0.2 }) + T(sxs(i) + 4, 297, "消息", { size: 14, w: 700, col: "red", s: 2, d: 1.3 + j * 0.2 }); });
+    s += T(1080, 326, "虚线框：做市商的库存", { size: 16, w: 700, a: "end", col: "ink2", s: 2, d: 0.2 });
+    s += REV({ s: 2, d: 1.8, fx: "rise" });
+    return s;
+  }
+});
+
+/* 8 · what it paid */
+scene({
+  cont: true, id: "average", act: 2, title: "提供流动性每天赚0.29%，而且没有崩盘损失",
+  steps: [
+    "Nagel 在1998到2010年间，每天在美国股票上运行这个策略。平均每天赚0.29%，年化夏普比率9.58，而股市只有0.26。这些收益没有扣除交易成本：它们衡量的是流动性提供者拿到的报酬，不是一个要付买卖价差的外人能赚到的钱。",
+    "它也不是对崩盘风险的补偿。收益分布是正偏的，策略最差的三个月仍然赚了2.27%，而股市最差的三个月亏了52%。",
+    "两个变体让结论更清楚。成交价会在买价和卖价之间来回跳，这种跳动本身看起来就像反转。改用纳斯达克股票的报价中点，每天仍有0.17%。而整个行业层面的反转几乎不赚钱：做市商吸收的失衡，主要发生在单只股票上。"
+  ],
+  svg() {
+    let s = carry(REV(), F_REV, null, REV_HEAD, { md: 0.1 });
+    s += T(100, 132, "平均收益，%/天", { size: 18, w: 700, col: "ink2", s: 0, d: 0.4 });
+    s += L(100, 420, 640, 420, { col: "line2", sw: 2, s: 0, d: 0.4 });
+    const cols = [["股票：", "成交价"], ["纳斯达克：", "报价中点"], ["行业", "组合"], ["股票", "大盘"]], st = [0, 2, 2, 0];
+    cols.forEach((c, i) => {
+      const x = 150 + i * 130, h = N_MEAN[i] * 600, o = { s: st[i], d: st[i] ? 0.6 + i * 0.4 : 0.6 + i * 0.1 };
+      s += B(x - 45, 420 - h, 90, h, "", { k: i === 3 ? "tile" : "orange", r: 4, ...o, fx: "grow-y" });
+      s += T(x, 410 - h, fx2(N_MEAN[i]) + "%", { size: 18, w: 700, a: "middle", ...o });
+      s += T(x, 442, c, { size: 15, a: "middle", col: "ink2", lh: 1.2, ...o });
+      s += T(x, 498, "夏普 " + fx2(N_SHARPE[i]), { size: 15, w: 700, a: "middle", col: i === 3 ? "ink3" : "orange-ink", ...o });
+    });
+    s += T(720, 132, "最差的三个月", { size: 18, w: 700, col: "ink2", s: 1 });
+    s += L(720, 222, 1120, 222, { col: "line2", sw: 2, s: 1 });
+    s += B(770, 222 - N_WORST[0] * 5, 90, N_WORST[0] * 5, "", { k: "orange", r: 3, s: 1, d: 0.3, fx: "grow-y" });
+    s += T(815, 196, "策略 +" + fx2(N_WORST[0]) + "%", { size: 18, w: 700, a: "middle", col: "orange-ink", s: 1, d: 0.4 });
+    s += B(940, 222, 90, -N_WORST[3] * 5.4, "", { k: "red", r: 3, s: 1, d: 0.8, fx: "grow-y", st: "transform-origin:50% 0%" });
+    s += T(985, 196, "大盘 −" + r0(-N_WORST[3]) + "%", { size: 18, w: 700, a: "middle", col: "red", s: 1, d: 0.9 });
+    s += T(100, 546, "Nagel (2012) 表1 · 1998–2010 · 未扣交易成本", { size: 14, col: "ink3", s: 0, d: 0.8 });
+    return s;
+  }
+});
+
+/* 9 · over time, with the VIX */
+scene({
+  cont: true, id: "vix", act: 2, title: "流动性的价格随 VIX 一起涨落",
+  steps: [
+    "平均数掩盖了它随时间的变化。这是它的三个月滚动平均。1998年对冲基金 LTCM 倒闭时，它冲高；2000到2001年纳斯达克崩盘后，又冲高；到2008年，它超过了1998年的峰值。而就在危机前的2007年，它每天还不到0.2%。",
+    "虚线是 VIX：从期权价格推算出的标普500未来30天的波动率，用年化百分比表示，交易员叫它恐慌指数。两条线一起变动，2007年之后尤其明显。",
+    "所以市场一动荡，流动性的价格就上升。可是一起变动，还不等于能预测。高收益能不能提前看出来？"
+  ],
+  svg() {
+    let s = put(REV(), F_REV, REV_HEAD);
+    s += vixChart({ axes: { s: 0, d: 0.2 }, rev: { s: 0, d: 0.5, fx: "draw", dur: 3 }, vix: { s: 1, d: 0.3 }, ev: { s: 0, d: 2.6 } });
+    s += T(120, 530, "据 Nagel (2012) 图1 重画 · 三个月平均 · 近似", { size: 14, col: "ink3", s: 0, d: 0.4 });
+    s += T(1080, 76, "能预测吗？", { f: "disp", size: 24, w: 750, a: "end", col: "orange-ink", s: 2, d: 0.8 });
+    return s;
+  }
+});
+
+/* 10 · the forecasting regression */
+scene({
+  cont: true, id: "predict", act: 2, title: "五天前的 VIX 能预测收益",
+  steps: [
+    "为了回答这个问题，把每天的反转收益，对五天前的 VIX 做回归。为什么是五天？每天的策略是五个子策略的平均，分别基于过去五天里每一天的收益构建。用第 t 减5天的 VIX，不晚于其中最早的那天收益，这才是真正的预测。",
+    "两个控制变量，剔除和做市商承受能力无关的影响。2001年4月之前，美国股价的最小变动单位是十六分之一美元，价差更宽，反转也被放大，所以用一个虚拟变量标出这段时期。还加入了过去四周的大盘收益，因为大盘下跌后反转更强。标准误也允许误差在相邻交易日之间相关。",
+    "VIX 要除以250的平方根，换成日度单位，所以一个单位大约是16个 VIX 点。系数是0.22：VIX 每高16个点，预测的收益每天就多0.22%，差不多就是整个0.29%的平均值。"
+  ],
+  svg() {
+    let s = put(REV(), F_REV, REV_HEAD) + carry(vixChart(), F_CHART, null, [826, 30, 334], { md: 0.1 });
+    const tx = k => 150 + k * 100;
+    s += L(130, 250, 680, 250, { col: "line2", sw: 2, s: 0, d: 0.4, x: 2 });
+    ["t−5", "t−4", "t−3", "t−2", "t−1", "t"].forEach((t, k) => { s += T(tx(k), 236, t, { size: 17, w: 700, a: "middle", col: k === 5 ? "ink" : "ink2", s: 0, d: 0.5, x: 2 }); });
+    s += circ(tx(0), 250, 9, { col: "blue", s: 0, d: 0.9, x: 2, fx: "pop" });
+    s += T(tx(0) - 20, 206, "在这里取 VIX", { size: 16, w: 700, col: "blue-ink", s: 0, d: 1, x: 2 });
+    for (let j = 1; j <= 5; j++) {
+      const y = 270 + (j - 1) * 24;
+      s += circ(tx(5 - j), y + 7, 5, { col: "orange", s: 0, d: 1.3 + j * 0.15, x: 2 });
+      s += B(tx(5 - j), y, tx(5) - tx(5 - j), 14, "", { k: "orange", r: 4, s: 0, d: 1.3 + j * 0.15, x: 2, fx: "grow-x" });
+    }
+    s += T(150, 410, "第 t 天的策略：五个子策略的平均，各用一天的收益构建", { size: 16, col: "ink3", s: 0, d: 2.3, x: 2 });
+    s += FX(140, 470, "L^{R}_{t} = a + b · VIX_{t−5} ÷ √250 + 控制变量", { f: "disp", size: 26, w: 700, s: 0, d: 2.6 });
+    s += B(730, 220, 430, 66, "2001年4月前的虚拟变量", { k: "tile", size: 19, sub: "最小价位是十六分之一美元", s: 1, fx: "pop" });
+    s += B(730, 298, 430, 66, "过去四周的大盘收益", { k: "tile", size: 19, sub: "大盘下跌后反转更强", s: 1, d: 0.8, fx: "pop" });
+    s += B(730, 376, 430, 66, "Newey–West 标准误", { k: "tile", size: 19, sub: "误差在相邻交易日之间相关", s: 1, d: 1.6, fx: "pop" });
+    s += COEF({ s: 2, fx: "pop" });
+    s += B(140, 340, B_VIX[0] * 1000, 34, "", { k: "orange", r: 4, s: 2, d: 0.8, fx: "grow-x" });
+    s += T(150 + B_VIX[0] * 1000, 363, "+" + r0(SQ250) + " 个 VIX 点：+" + fx2(B_VIX[0]) + "%/天", { size: 17, w: 700, col: "orange-ink", s: 2, d: 1 });
+    s += B(140, 388, N_MEAN[0] * 1000, 34, "", { k: "tile", r: 4, s: 2, d: 1.4, fx: "grow-x" });
+    s += T(150 + N_MEAN[0] * 1000, 411, "平均：" + fx2(N_MEAN[0]) + "%/天", { size: 17, w: 700, col: "ink2", s: 2, d: 1.6 });
+    return s;
+  }
+});
+
+/* 11 · it holds everywhere */
+scene({
+  cont: true, id: "robust", act: 2, title: "九个版本里，预测都成立",
+  steps: [
+    "这个系数在检验的九个版本里都是正的：不管有没有控制变量，用日度还是月度数据，用成交价、报价中点还是行业组合，都一样。",
+    "按天看，只用 VIX 能解释收益方差的7%。按月平均后，加上控制变量的回归能解释56%：平均把每天的噪声抵消了，而可预测的部分跟着 VIX 慢慢变化，留了下来。",
+    "就连平时几乎不赚钱的行业反转，在 VIX 为60的时候，每天也能赚约0.19%。"
+  ],
+  svg() {
+    let s = put(REV(), F_REV, REV_HEAD) + carry(COEF(), F_COEF, null, [60, 84, 220], { md: 0.1 });
+    s += G(dots({ s: 0, d: 0.6, fx: "pop" }), {});
+    s += T(500, 172, "VIX 系数，±2 个标准误", { size: 17, w: 700, a: "middle", col: "ink2", s: 0, d: 0.4 });
+    s += T(965, 172, "能解释的方差比例", { size: 17, w: 700, a: "middle", col: "ink2", s: 1 });
+    s += L(880, 470, 1090, 470, { col: "line2", sw: 2, s: 1 });
+    [[R2D, ["日度", "只有 VIX"]], [R2M, ["月度", "+ 控制变量"]]].forEach(([v, t], i) => {
+      const x = 900 + i * 110, h = v * 450;
+      s += B(x, 470 - h, 80, h, "", { k: "orange", r: 4, s: 1, d: 0.3 + i * 0.9, fx: "grow-y" });
+      s += T(x + 40, 460 - h, r0(v * 100) + "%", { size: 19, w: 700, a: "middle", s: 1, d: 0.4 + i * 0.9 });
+      s += T(x + 40, 494, t, { size: 15, a: "middle", col: "ink2", lh: 1.25, s: 1, d: 0.3 + i * 0.9 });
+    });
+    s += B(590, 222, 280, 70, "行业组合，VIX " + VIX_HI, { k: "orange", size: 19, sub: "≈ " + fx2(IND_HI) + "%/天", s: 2, fx: "pop" });
+    s += AR(690, 294, 664, yc(B_VIX[6]) - 52, { col: "orange", s: 2, d: 0.6 });
+    return s;
+  }
+});
+
+/* 12 · the Sharpe ratio */
+scene({
+  cont: true, id: "sharpe", act: 2, title: "单位风险的收益也上升了",
+  steps: [
+    "可光是收益变高，还不能说明做市商在退缩。VIX 高的时候，持有库存本来就更危险，就算做市商承担风险的意愿没变，也会要更多补偿。这种情况下，单位风险的收益，也就是夏普比率，不会变。",
+    "反过来，如果做市商因为融资变紧或风控收紧，不愿再承担风险，它就会对每一单位风险要更多补偿，夏普比率就会上升。所以把预期收益写成波动率乘以夏普比率，让两者都随 VIX 变化。",
+    "分两步来估计。第一步，用每天收益的绝对值预测当天的波动率，再乘以约1.25，因为对正态变量来说，绝对值的均值约是标准差的0.8倍。第二步，把每天的收益除以预测的波动率，再对 VIX 回归。",
+    "三个版本里，夏普比率都随 VIX 上升：VIX 每高一个点，年化夏普比率增加约0.13。做市商提高的是每一单位风险的价格，而不只是因为风险多了才多要钱。"
+  ],
+  svg() {
+    let s = put(REV(), F_REV, REV_HEAD) + carry(dots(), F_DOTS, null, [70, 84, 250], { md: 0.1 });
+    const pan = (x, title, sr2, st, k) => {
+      let p = T(x + 220, 250, title, { size: 21, w: 750, a: "middle", s: st, x: 2 });
+      p += L(x, 440, x + 440, 440, { col: "line2", sw: 2, s: st, x: 2 });
+      [[80, 160, "波动率"], [100, sr2, "夏普比率"]].forEach(([h1, h2, t], g) => {
+        const gx = x + 30 + g * 220;
+        p += B(gx, 440 - h1, 70, h1, "", { k: "tile", r: 4, s: st, d: 0.3 + g * 0.5, x: 2, fx: "grow-y" });
+        p += B(gx + 84, 440 - h2, 70, h2, "", { k: g ? k : "orange", r: 4, s: st, d: 0.5 + g * 0.5, x: 2, fx: "grow-y" });
+        p += T(gx + 35, 460, "平静", { size: 14, a: "middle", col: "ink3", s: st, x: 2 }) + T(gx + 119, 460, "动荡", { size: 14, a: "middle", col: "ink3", s: st, x: 2 });
+        p += T(gx + 77, 486, t, { size: 17, w: 700, a: "middle", col: "ink2", s: st, x: 2 });
+      });
+      return p;
+    };
+    s += pan(120, "(A) 只是风险上升", 100, 0, "tile") + pan(640, "(B) 风险的价格上升", 170, 1, "green");
+    s += FX(780, 136, "E[L^{R} | VIX] = σ_{t} × θ_{t}", { f: "disp", size: 30, w: 700, a: "middle", s: 1, d: 1 });
+    s += T(780, 170, "波动率 × 夏普比率", { size: 17, a: "middle", col: "ink3", s: 1, d: 1.2 });
+    s += B(120, 236, 470, 110, "1 · 波动率", { k: "tile", size: 22, sub: ["把 " + fx2(KAPPA) + " × |收益| 对 VIX 回归", "x 服从正态：E|x| ≈ " + fx2(EABS) + " σ"], s: 2, fx: "pop" });
+    s += B(630, 236, 470, 110, "2 · 夏普比率", { k: "tile", size: 22, sub: "把收益 ÷ 波动率对 VIX 回归", s: 2, d: 0.7, fx: "pop" });
+    [["成交价", B_SR[0]], ["报价中点", B_SR[1]], ["行业", B_SR[2]]].forEach(([t, v], i) => {
+      const x = 170 + i * 150, h = v * 600;
+      s += B(x, 510 - h, 90, h, "", { k: "green", r: 4, s: 3, d: 0.2 + i * 0.25, fx: "grow-y" });
+      s += T(x + 45, 500 - h, "+" + fx2(v), { size: 18, w: 700, a: "middle", s: 3, d: 0.3 + i * 0.25 });
+      s += T(x + 45, 532, t, { size: 15, a: "middle", col: "ink2", s: 3, d: 0.2 + i * 0.25 });
+    });
+    s += T(125, 384, "每个 VIX 点带来的夏普比率", { size: 17, w: 700, col: "ink2", s: 3 });
+    s += SR_B({ s: 3, d: 1, fx: "pop" });
+    return s;
+  }
+});
+
+/* 13 · Nagel's answer */
+scene({
+  cont: true, id: "nagel-answer", act: 2, title: "流动性蒸发，是因为提供者撤退了",
+  steps: [
+    "这就是 Nagel 的答案。2007到2009年间，提供流动性的预期收益比2006年涨了将近十倍，和 VIX 同步。流动性蒸发，部分是因为提供者撤退了：它们承担的每一单位风险，都要更高的价格。",
+    "放到我们的例子里，就是危机情形：做市商的承受能力减半，同样1000万美元的卖单，让价格跌5美元，而不是3美元。",
+    "做市商为什么会撤退？它们靠借钱持有库存。波动率一跳升，贷方就要更多抵押品，风控也收紧。论文指向的正是这些融资约束和风控约束。要看清它们怎么起作用，得打开做市商的资产负债表。"
+  ],
+  svg() {
+    let s = carry(SR_B(), F_SRB, null, [60, 36, 300], { md: 0.1, g: { x: 2 } });
+    s += T(990, 140, "预期反转收益", { size: 18, w: 700, a: "middle", col: "ink2", s: 0, d: 0.4, x: 2 });
+    s += L(850, 470, 1130, 470, { col: "line2", sw: 2, s: 0, d: 0.4, x: 2 });
+    s += B(870, 470 - 28, 100, 28, "", { k: "tile", r: 4, s: 0, d: 0.6, x: 2, fx: "grow-y" });
+    s += B(1010, 470 - 28 * TENFOLD, 100, 28 * TENFOLD, "", { k: "orange", r: 4, s: 0, d: 1, x: 2, fx: "grow-y" });
+    s += T(920, 496, "2006", { size: 16, a: "middle", col: "ink2", s: 0, d: 0.6, x: 2 }) + T(1060, 496, "2008", { size: 16, a: "middle", col: "ink2", s: 0, d: 1, x: 2 });
+    s += T(1060, 175, "0", { f: "disp", size: 34, w: 800, a: "middle", col: "orange", s: 0, d: 1.6, x: 2, count: TENFOLD, fmt: "≈ {}×" });
+    s += priceAxes({ s: 1, x: 2 }) + pricePath(P_SALE, { col: "line2", nolab: true, pre: { s: 1, x: 2 }, drop: { s: 1, x: 2 }, up: { s: 1, x: 2 } });
+    s += pricePath(P_SALE2, { col: "red", pre: { s: 1, d: 0.3, x: 2 }, drop: { s: 1, d: 0.5, fx: "draw", x: 2 }, lab: { s: 1, d: 1.2, x: 2 }, up: { s: 1, d: 1.4, fx: "draw", x: 2 } });
+    s += T(560, py(P_SALE) + 6, "正常：$" + P_SALE, { size: 16, col: "ink3", s: 1, d: 0.3, x: 2 });
+    s += payBracket(P_SALE2, { s: 1, d: 2, x: 2 });
+    s += SHEET1({ s: 2, d: 0.4, fx: "grow-y" });
+    s += B(560, 250, 420, 140, ["融资约束", "和风控约束"], { k: "amber", size: 24, sub: "贷方要更多抵押品", s: 2, d: 1.4, fx: "pop" });
+    return s;
+  }
+});
+
+/* 14 · the balance sheet */
+scene({
+  cont: true, id: "balance-sheet", act: 3, title: "haircut 限制了杠杆，而且随波动率上升",
+  steps: [
+    "这是做市商的资产负债表。它用1000万美元的自有资本，持有2亿美元的资产，其余都是借的，主要通过回购，也就是用这些资产本身做抵押的贷款。它的杠杆，资产除以资本，是20倍。",
+    "回购的贷方不会按抵押品的全部价值放款，而是留出一个折扣，叫 haircut，这里是5%。所以每一美元资本，最多撑起20美元的资产：haircut 封住了杠杆的上限。前面说的50%保证金，是融资买股票的规定；做市商回购的 haircut 通常小得多。",
+    "现在波动率跳升。资产价格跌了2%，做市商的资本少了400万美元，贷方又把 haircut 提高一倍，到10%。资本只剩600万美元，杠杆上限是10倍，做市商最多只能持有6000万美元的资产。它必须在下跌的市场里卖掉1.36亿美元。",
+    "这时候，多一美元资本，做市商就能保住10美元原本被迫抛售的资产。对这个做市商来说，一美元不止值一美元。"
+  ],
+  svg() {
+    let s = SHEET1();
+    s += T(250, 140, "杠杆 = " + BS_A + " ÷ " + BS_E + " = " + LEV, { f: "disp", size: 24, w: 750, a: "middle", s: 0, d: 0.6 });
+    s += B(510, 160, 330, 84, "haircut " + r0(HC * 100) + "%", { k: "amber", size: 22, sub: "杠杆上限 1 ÷ " + r0(HC * 100) + "% = " + LEVMAX, s: 1, fx: "pop" });
+    s += B(510, 270, 330, 96, "价格 −" + r0(SHOCK * 100) + "%，haircut " + r0(HC2 * 100) + "%", { k: "red", size: 21, sub: ["资本 $" + E2 + "m，杠杆上限 " + LEVMAX2, "可持有资产：$" + A2 + "m"], s: 2, fx: "pop" });
+    s += bsheet(880, A2, D2, E2, 1.5, { s: 2, d: 1.2, fx: "grow-y" }, { a: ["$" + A2 + "m"], d: [""], e: "$" + E2 + "m" });
+    s += T(1010, 300, "必须卖掉 $" + SELL + "m", { f: "disp", size: 26, w: 750, a: "middle", col: "red", s: 2, d: 1.8 });
+    s += T(1010, 340, "杠杆 ≤ " + LEVMAX2, { size: 18, w: 700, a: "middle", col: "ink2", s: 2, d: 2 });
+    s += SPARE({ s: 3, fx: "pop" });
+    return s;
+  }
+});
+
+/* 15 · the stochastic discount factor */
+scene({
+  cont: true, id: "sdf", act: 3, title: "资产价格，按每种情形下一美元值多少来加权",
+  steps: [
+    "这引出一个更大的问题。做市商几乎什么资产都交易。如果它们的约束决定了即时性的价格，会不会也决定它们持有的所有资产的平均收益？第二篇论文，Adrian、Etula 和 Muir，用资产定价里的一个工具来检验这一点。",
+    "这个工具是随机贴现因子 M，也就是 SDF：在每一种情形下，一美元对定价的投资者值多少。设想两种情形。正常季度，概率0.8，一美元值0.9；紧缩季度，概率0.2，一美元值1.4。两者平均是1，所以现金收益为零。",
+    "资产的价格，就是它在各种情形下的收益按 M 加权。设想一只股票，在紧缩时亏18%，那正是做市商抛售它的时候。要让加权后的收益等于价格，它在正常季度就得赚7%。所以它平均每季度比现金多赚2%：这是对它在一美元最值钱时亏钱的补偿。",
+    "一般来说，现金收益为零时，预期收益等于 M 与收益的协方差取负号，再除以 M 的均值。在 M 高的时候亏钱的资产，必须给出溢价；在那时赚钱的资产，比如保险，收益可以低一些。"
+  ],
+  svg() {
+    let s = carry(SPARE(), F_SPARE, null, [920, 112, 250], { md: 0.1 });
+    s += B(120, 250, 220, 86, "做市商", { k: "core", size: 26, s: 0, d: 0.6, x: 1, fx: "pop" });
+    ["股票", "公司债", "美国国债", "…"].forEach((t, i) => {
+      s += AR(342, 293, 520, 180 + i * 76, { s: 0, d: 0.9 + i * 0.12, x: 1 });
+      s += B(526, 152 + i * 76, 220, 56, t, { k: "tile", size: 19, s: 0, d: 1 + i * 0.12, x: 1, fx: "pop" });
+    });
+    s += T(780, 300, "平均收益？", { f: "disp", size: 28, w: 750, col: "orange-ink", s: 0, d: 1.8, x: 1 });
+    s += T(120, 470, "Adrian, Etula & Muir (2014)", { f: "mono", size: 17, col: "ink3", s: 0, d: 2.2, x: 1 });
+    const C1 = 520, C2 = 790;
+    s += B(C1 - 120, 150, 240, 56, "正常季度", { k: "tile", size: 20, s: 1, fx: "pop" }) + B(C2 - 120, 150, 240, 56, "紧缩", { k: "red", size: 20, s: 1, d: 0.2, fx: "pop" });
+    [["概率", 252, fx1(PN), fx1(PS)], ["$1 值多少：M", 312, fx1(MN), fx1(MS)]].forEach(([t, y, a, b], i) => {
+      s += T(110, y, t, { size: 19, w: 700, col: "ink2", s: 1, d: 0.5 + i * 0.8 });
+      s += T(C1, y, a, { f: "disp", size: 26, w: 750, a: "middle", s: 1, d: 0.6 + i * 0.8 }) + T(C2, y, b, { f: "disp", size: 26, w: 750, a: "middle", col: i ? "red" : "ink", s: 1, d: 0.7 + i * 0.8 });
+    });
+    s += T(655, 358, "M 的均值 = " + fx1(PN) + " × " + fx1(MN) + " + " + fx1(PS) + " × " + fx1(MS) + " = " + fx1(EM) + "：现金收益为 0", { size: 17, a: "middle", col: "ink3", s: 1, d: 2.2 });
+    s += T(110, 412, "股票收益", { size: 19, w: 700, col: "ink2", s: 2 });
+    s += T(C2, 412, "−" + r0(-RS) + "%", { f: "disp", size: 28, w: 800, a: "middle", col: "red", s: 2, d: 0.3 });
+    s += T(C1, 412, "+" + r0(RN) + "%", { f: "disp", size: 28, w: 800, a: "middle", col: "green-ink", s: 2, d: 1.4 });
+    s += T(655, 452, fx1(PN) + " × " + fx1(MN) + " × " + r0(RN) + "% + " + fx1(PS) + " × " + fx1(MS) + " × (−" + r0(-RS) + "%) = 0", { size: 18, a: "middle", col: "ink2", s: 2, d: 1 });
+    s += T(655, 488, "平均收益：" + fx1(PN) + " × " + r0(RN) + "% + " + fx1(PS) + " × (−" + r0(-RS) + "%) = " + r0(ER) + "%", { size: 19, w: 700, a: "middle", col: "orange-ink", s: 2, d: 2 });
+    s += SDF({ s: 3, fx: "rise" });
+    return s;
+  }
+});
+
+/* 16 · whose M */
+scene({
+  cont: true, id: "whose-m", act: 3, title: "做市商的 M 在融资紧张时最高",
+  steps: [
+    "可这是谁的 M？教科书的答案是家庭的：多一美元消费值多少。这要求每个家庭都在每个市场交易、没有成本、时时重新优化。现实中的家庭做不到，家庭版本对平均收益的解释也很差。",
+    "做市商离那个理想投资者近得多。它们几乎交易每一类资产，成本低，天天交易，用的模型也在不断更新。所以它们的 M，更有资格充当定价的那个 M。",
+    "而且做市商的 M 恰恰在融资紧张时最高，即使它只关心预期利润。刚才的资产负债表就是这样：haircut 一卡住，多一美元就能保住原本要抛售的资产。这个论证来自 Brunnermeier 和 Pedersen 的模型。"
+  ],
+  svg() {
+    let s = carry(SDF(), F_SDF, null, [330, 30, 540], { md: 0.1 });
+    s += B(110, 120, 460, 70, "家庭", { k: "card", size: 26, s: 0, d: 0.5, fx: "pop" });
+    ["在每个市场交易", "没有交易成本", "时时重新优化"].forEach((t, i) => {
+      s += XX(140, 232 + i * 46, 16, "red", { s: 0, d: 0.9 + i * 0.3 }) + T(166, 238 + i * 46, t, { size: 20, s: 0, d: 0.9 + i * 0.3 });
+    });
+    s += T(340, 384, "对平均收益解释很差", { size: 18, w: 700, a: "middle", col: "red", s: 0, d: 2 });
+    s += B(640, 120, 460, 70, "做市商", { k: "core", size: 26, s: 1, fx: "pop" });
+    ["几乎每类资产", "成本低，天天交易", "模型持续更新"].forEach((t, i) => {
+      s += CK(670, 232 + i * 46, 18, "green", { s: 1, d: 0.5 + i * 0.3, fx: "draw" }) + T(696, 238 + i * 46, t, { size: 20, s: 1, d: 0.5 + i * 0.3 });
+    });
+    s += mBars({ s: 2, d: 0.4, fx: "grow-y" });
+    s += T(740, 470, ["haircut 卡住时：", "$1 保住 $" + LEVMAX2 + " 资产"], { size: 17, w: 700, a: "end", col: "orange-ink", lh: 1.25, s: 2, d: 1.4 });
+    return s;
+  }
+});
+
+/* 17 · leverage as the measure of M */
+scene({
+  cont: true, id: "leverage-sdf", act: 3, title: "做市商杠杆低，说明一美元很值钱",
+  steps: [
+    "做市商的 M 无法直接观察，但它留下的痕迹可以。融资一收紧，做市商就被迫降杠杆，就像例子里那样，从20倍降到10倍。所以杠杆低，意味着 M 高。",
+    "论文假设了最简单的关系：M 等于 a 减去 b 乘以杠杆的对数。我们的两种情形正好符合：杠杆20倍时 M 是0.9，杠杆10倍时 M 是1.4。",
+    "把它代入定价公式。常数 a 在协方差里消掉，两个负号相互抵消。预期收益变成 λ 乘以收益与对数杠杆的协方差，λ 等于 b 除以 M 的均值，所以 λ 是正的。用在我们那只股票上，得到的还是2%。",
+    "于是有了预测：做市商降杠杆时表现差的资产有风险，平均必须多赚一些；杠杆风险的价格 λ 为正。而且今天的杠杆已经知道，所以和下季度杠杆的协方差，就等于和杠杆变化量的协方差。要检验的因子，就是对数杠杆的变化。"
+  ],
+  svg() {
+    let s = put(SDF(), F_SDF, [330, 30, 540]) + carry(mBars(), F_MB, null, [990, 96, 170], { md: 0.1 });
+    s += L(140, 470, 600, 470, { col: "line2", sw: 2, s: 0, d: 0.3 }) + L(140, 470, 140, 140, { col: "line2", sw: 2, s: 0, d: 0.3 });
+    [5, 10, 20, 40].forEach(v => { s += T(xl(v), 494, v + "×", { size: 15, a: "middle", col: "ink3", s: 0, d: 0.3 }); });
+    s += T(370, 522, "做市商杠杆（对数刻度）", { size: 16, a: "middle", col: "ink3", s: 0, d: 0.3 });
+    [0.5, 1.0, 1.5].forEach(v => { s += T(130, ym(v) + 5, fx1(v), { size: 14, a: "end", col: "ink3", s: 0, d: 0.3 }); });
+    s += T(150, 150, "M", { f: "disp", size: 22, w: 750, s: 0, d: 0.3 });
+    s += circ(xl(LEV), ym(MN), 10, { col: "ink", s: 0, d: 0.7, fx: "pop" }) + T(xl(LEV) + 16, ym(MN) + 26, "正常：" + LEV + "×, M " + fx1(MN), { size: 16, w: 700, s: 0, d: 0.8 });
+    s += circ(xl(LEVMAX2), ym(MS), 10, { col: "red", s: 0, d: 1.4, fx: "pop" }) + T(xl(LEVMAX2) + 16, ym(MS) - 14, "紧缩：" + LEVMAX2 + "×, M " + fx1(MS), { size: 16, w: 700, col: "red", s: 0, d: 1.5 });
+    s += ARC([xl(LEV) - 8, ym(MN) - 16, xl(LEV) - 40, ym(MN) - 90, xl(LEVMAX2) + 50, ym(MS) + 40, xl(LEVMAX2) + 12, ym(MS) + 12], { col: "red", sw: 2, s: 0, d: 1.1 });
+    const L0 = 6, L1 = 40;
+    s += L(xl(L0), ym(Am - Bm * Math.log(L0)), xl(L1), ym(Am - Bm * Math.log(L1)), { col: "orange", sw: 3, s: 1, fx: "draw", dur: 1.2 });
+    s += FX(170, 124, "M = a − b · ln(杠杆)", { f: "disp", size: 26, w: 750, col: "orange-ink", s: 1, d: 0.6 });
+    s += FX(660, 240, "E[R] = −Cov(a − b · ln Lev, R) ÷ E[M]", { size: 21, s: 2 });
+    s += FX(700, 284, "= (b ÷ E[M]) · Cov(ln Lev, R)", { size: 21, s: 2, d: 0.8 });
+    s += FX(700, 328, "= λ · Cov(ln Lev, R),   λ = b ÷ E[M] > 0", { size: 21, w: 700, s: 2, d: 1.6 });
+    s += T(660, 376, "我们的股票：λ · Cov = " + r0(ER_CHECK) + "%，和前面一样", { size: 18, w: 700, col: "orange-ink", s: 2, d: 2.4 });
+    s += LAMBOX({ s: 3, fx: "pop" });
+    return s;
+  }
+});
+
+/* 18 · procyclical leverage */
+scene({
+  cont: true, id: "procyclical", act: 3, title: "做市商的杠杆在繁荣时上升，在萧条时下降",
+  steps: [
+    "这个预测依赖一个事实：做市商的杠杆必须在坏时候下降。这和杠杆通常的表现相反。一个家庭的资产贬值时，债务不变，净值缩水，杠杆反而上升。",
+    "做市商则主动管理资产负债表。它们的杠杆受 haircut 和风控限额约束，市场平静时放松，波动率跳升时收紧。所以资产价格上涨时，做市商借得更多、买得更多，杠杆上升；到了萧条期，它们就卖。按季度看，做市商的资产增长时，杠杆也增长：杠杆是顺周期的。",
+    "所以 λ 的符号可以用来区分两类理论。如果做市商受融资约束，像 Brunnermeier 和 Pedersen 的模型那样，杠杆顺周期，λ 为正。如果它们受股本资本约束，像 He 和 Krishnamurthy 的模型那样，坏时候杠杆高，λ 就应该是负的。"
+  ],
+  svg() {
+    let s = carry(LAMBOX(), F_LAMBOX, null, [380, 26, 440], { md: 0.1 });
+    s += G(panel(140, 186, 380, 220, "家庭") + scatter(330, 296, 380, 220, -1.0, 7, 46), { s: 0, d: 0.5, fx: "pop" });
+    s += T(330, 428, "资产 ↓ ⇒ 杠杆 ↑", { size: 17, w: 700, a: "middle", col: "ink2", s: 0, d: 1.2 });
+    s += G(panel(680, 186, 380, 220, "broker-dealer") + scatter(870, 296, 380, 220, 0.85, 11, 46, { col: "blue" }), { s: 1, fx: "pop" });
+    s += T(870, 428, "资产 ↑ ⇒ 杠杆 ↑：顺周期", { size: 17, w: 700, a: "middle", col: "blue-ink", s: 1, d: 0.8 });
+    s += T(600, 450, "示意图，参照 Adrian, Etula & Muir (2014) 图3", { size: 13, a: "middle", col: "ink3", s: 0, d: 0.6 });
+    s += G(theoryTable(), { s: 2, fx: "rise" });
+    return s;
+  }
+});
+
+/* 19 · measuring leverage */
+scene({
+  cont: true, id: "measure", act: 4, title: "因子是 broker-dealer 杠杆的意外变化",
+  steps: [
+    "为了检验，论文用美联储的资金流量表，测算整个美国 broker-dealer 行业的杠杆，从1968到2009年，每季度一个数。之所以从1968年开始，是因为在那之前，这个行业的股本很小甚至为负，杠杆没有意义。比如2010年底，这个行业持有2.075万亿美元的金融资产，负债1.973万亿美元，股本1020亿美元，杠杆约20倍。",
+    "杠杆变化很慢，它的水平主要反映过去。真正该被定价的是意外：因子是对数杠杆的季度变化，季节性只用当时已有的数据来剔除。",
+    "这个因子的表现，就像做市商的坏消息。做市商资产收缩时它下降，相关系数0.73；市场波动率上升时它下降，相关系数是负0.37；信用利差扩大时也下降，负0.16；它还和金融股同涨同跌，0.18。"
+  ],
+  svg() {
+    let s = carry(theoryTable(), F_TABLE, null, [220, 24, 760], { md: 0.1 });
+    const k = 330 / FF_A;
+    s += T(250, 124, "美国 broker-dealer，2010年底", { size: 17, w: 700, a: "middle", col: "ink2", s: 0, d: 0.4 });
+    s += bsheet(120, FF_A, FF_L, FF_E, k, { s: 0, d: 0.6, fx: "grow-y" }, { a: ["资产", "$" + th(FF_A) + "bn"], d: ["负债", "$" + th(FF_L) + "bn"], e: "股本 $" + FF_E + "bn" });
+    s += T(250, 508, "杠杆 = " + th(FF_A) + " ÷ " + FF_E + " ≈ " + r0(FF_LEV), { f: "disp", size: 22, w: 750, a: "middle", s: 0, d: 1.6 });
+    s += T(120, 540, "资金流量表，引自 Adrian, Etula & Muir (2014) 表I", { size: 13, col: "ink3", s: 0, d: 1.6 });
+    s += LEVF({ s: 1, fx: "rise" });
+    const names = ["做市商资产增长", "市场波动率", "信用利差（Baa − Aaa）", "金融股收益"];
+    s += L(900, 260, 900, 500, { col: "line2", sw: 2, s: 2 });
+    CORR.forEach((c, i) => {
+      const y = 280 + i * 56, w = Math.abs(c) * 250;
+      s += T(560, y + 22, names[i], { size: 17, s: 2, d: 0.2 + i * 0.3 });
+      s += B(c > 0 ? 900 : 900 - w, y, w, 32, "", { k: c > 0 ? "blue" : "red", r: 4, s: 2, d: 0.3 + i * 0.3, fx: "grow-x", st: c > 0 ? "" : "transform-origin:100% 50%" });
+      s += T(c > 0 ? 908 + w : 892 - w, y + 23, (c > 0 ? "+" : "−") + fx2(Math.abs(c)), { size: 17, w: 700, a: c > 0 ? "start" : "end", s: 2, d: 0.5 + i * 0.3 });
+    });
+    s += T(900, 254, "与因子的相关系数", { size: 15, a: "middle", col: "ink3", s: 2 });
+    return s;
+  }
+});
+
+/* 20 · the factor over four decades */
+scene({
+  cont: true, id: "history", act: 4, title: "做市商杠杆在每次危机中都会骤降",
+  steps: [
+    "相关系数说明，这个因子在坏时候下降；它的历史告诉我们是哪些时候。1970年代中期的石油危机、1987年的股灾、2008年雷曼倒闭之后，因子都出现了骤降。每一次，做市商都被迫收缩资产负债表。",
+    "这正是我们那个做市商经历过的保证金螺旋。亏损和更高的 haircut 迫使它卖出；卖出压低价格；价格更低，又带来更多亏损和更高的 haircut，于是只能再卖。",
+    "但并不是每一次骤降都对得上一场危机。论文指出了一些它解释不了的大幅下跌，比如1994年底那一次。这个因子对它想捕捉的东西，只是一个有噪声的测量，这一点后面会影响它的风险价格有多大。"
+  ],
+  svg() {
+    let s = carry(LEVF(), F_LEVF, null, [60, 26, 380], { md: 0.1 });
+    s += T(110, 156, "杠杆因子（标准化），1968–2009", { size: 17, w: 700, col: "ink2", s: 0, d: 0.3 });
+    s += G(history(), { s: 0, d: 0.4, fx: "rise" });
+    s += T(HX(PLUNGE[0][0]) + 10, HY(PLUNGE[0][1]) + 6, "石油危机", { size: 16, w: 700, col: "red", s: 0, d: 1.0 });
+    s += T(HX(PLUNGE[1][0]) - 10, HY(PLUNGE[1][1]) + 6, "1987 股灾", { size: 16, w: 700, a: "end", col: "red", s: 0, d: 1.4 });
+    s += T(HX(PLUNGE[3][0]) - 10, HY(PLUNGE[3][1]) + 6, "雷曼倒闭后，2008", { size: 16, w: 700, a: "end", col: "red", s: 0, d: 1.8 });
+    s += T(430, 546, "示意图，参照 Adrian, Etula & Muir (2014) 图2", { size: 13, a: "middle", col: "ink3", s: 0, d: 0.6 });
+    s += T(980, 146, "保证金螺旋", { size: 19, w: 700, a: "middle", s: 1 });
+    [["亏损，haircut 提高", "red"], ["被迫抛售", "amber"], ["价格下跌", "red"]].forEach(([t, k], i) => {
+      s += B(830, 168 + i * 118, 300, 62, t, { k, size: 20, s: 1, d: 0.3 + i * 0.6, fx: "pop" });
+      if (i < 2) s += AR(980, 232 + i * 118, 980, 284 + i * 118, { s: 1, d: 0.6 + i * 0.6 });
+    });
+    s += ARC([828, 435, 782, 400, 782, 236, 826, 200], { col: "red", sw: 2.5, s: 1, d: 2 });
+    s += ring(HX(PLUNGE[2][0]), HY(PLUNGE[2][1]), 13, { col: "ink2", s: 2, fx: "draw" });
+    s += T(HX(PLUNGE[2][0]) - 18, HY(PLUNGE[2][1]) + 6, "1994：没有危机？", { size: 16, w: 700, a: "end", col: "ink2", s: 2, d: 0.3 });
+    s += B(800, 486, 360, 66, "因子有噪声", { k: "tile", size: 20, sub: "这会影响风险价格", s: 2, d: 0.8, fx: "pop" });
+    return s;
+  }
+});
+
+/* 21 · from the SDF to betas */
+scene({
+  cont: true, id: "beta", act: 4, title: "检验给每一单位暴露定价：λ 乘以 β",
+  steps: [
+    "要检验这个理论，先得把它变成回归。论文把 M 写成一减去 b 乘以杠杆因子 f，f 衡量的是意外变化，均值为零。在我们的两种情形里，b 取0.72，正好还原出 M 等于0.9和1.4。",
+    "再看超额收益：借现金买入资产。这在今天不花一分钱，所以它的收益按 M 加权后，平均必须是零，就像我们那只股票一样。把式子展开，预期超额收益就等于 b 乘以收益与因子的协方差。",
+    "把这个协方差写成 β 乘以因子的方差。β 是资产收益对因子回归的斜率，也就是它对降杠杆的暴露。于是预期收益等于 λ 乘以 β，其中 λ 等于 b 乘以因子的方差，是每一单位 β 的溢价。它就是前面那个 λ 按这个方差放缩后的结果，所以符号不变。",
+    "回到我们的股票：杠杆减半时，对数杠杆下降0.69，股票收益下降25个百分点，从7%变成负18%，所以它的 β 约为0.36。这里 λ 是每季度5.5%，0.36乘以5.5%，正好还原出2%的溢价。检验要估计的，就是这个每单位 β 的溢价 λ。"
+  ],
+  svg() {
+    let s = put(LEVF(), F_LEVF, [60, 26, 380]);
+    s += FX(100, 160, "M = 1 − b · f", { f: "disp", size: 32, w: 750, s: 0 });
+    s += T(100, 194, "f：杠杆因子，均值为 0 的意外变化", { size: 17, col: "ink3", s: 0, d: 0.3 });
+    const CN = 900, CS = 1060, row = (t, y, a, b, o) => T(660, y, t, { size: 18, w: 700, col: "ink2", ...o }) +
+      T(CN, y, a, { f: "disp", size: 22, w: 750, a: "middle", ...o }) + T(CS, y, b, { f: "disp", size: 22, w: 750, a: "middle", col: "red", ...o });
+    s += T(CN, 140, "正常", { size: 18, w: 700, a: "middle", s: 0, d: 0.6 }) + T(CS, 140, "紧缩", { size: 18, w: 700, a: "middle", col: "red", s: 0, d: 0.6 });
+    s += row("杠杆", 180, LEV + "×", LEVMAX2 + "×", { s: 0, d: 0.8 });
+    s += row("f", 218, "+" + fx2(FS[0] - EF), "−" + fx2(EF - FS[1]), { s: 0, d: 1.2 });
+    s += row("M = 1 − " + fx2(Bm) + " f", 256, fx1(MCHK[0]), fx1(MCHK[1]), { s: 0, d: 1.8 });
+    s += T(100, 262, "超额收益今天不花钱：", { size: 18, w: 700, col: "ink2", s: 1 });
+    s += FX(100, 300, "0 = E[M · R^{e}] = E[R^{e}] − b · E[f · R^{e}]", { size: 22, s: 1, d: 0.5 });
+    s += FX(100, 342, "⇒  E[R^{e}] = b · Cov(f, R^{e})", { size: 24, w: 700, s: 1, d: 1.3 });
+    s += row("股票收益", 294, "+" + r0(RN) + "%", "−" + r0(-RS) + "%", { s: 1, d: 0.3 });
+    s += T(860, 334, fx1(PN) + " × " + fx1(MN) + " × " + r0(RN) + "% + " + fx1(PS) + " × " + fx1(MS) + " × (−" + r0(-RS) + "%) = 0", { size: 16, a: "middle", col: "ink2", s: 1, d: 0.9 });
+    s += FX(100, 400, "Cov(f, R^{e}) = β · Var(f)", { size: 22, s: 2 });
+    s += T(100, 436, "β：收益对 f 的斜率，即暴露", { size: 17, col: "ink2", s: 2, d: 0.5 });
+    s += T(100, 462, "λ = b · Var(f)：每单位 β 的溢价", { size: 17, col: "orange-ink", s: 2, d: 1 });
+    s += BETAF({ s: 2, d: 1.5, fx: "pop" });
+    s += T(660, 384, "β = " + fx2(SWING / 100) + " ÷ " + fx2(LN2) + " ≈ " + fx2(BETA), { f: "disp", size: 22, w: 750, s: 3, d: 0.2 });
+    s += T(660, 418, "λ = " + fx2(Bm) + " × " + fx3(VARF) + " ≈ " + fx1(LAMB) + "%/季度", { f: "disp", size: 22, w: 750, s: 3, d: 1.2 });
+    s += T(660, 454, "λ · β = " + fx2(BETA) + " × " + fx1(LAMB) + "% ≈ " + r0(ER_BETA) + "%", { f: "disp", size: 22, w: 800, col: "orange-ink", s: 3, d: 2.2 });
+    return s;
+  }
+});
+
+/* 20 · the two-pass test */
+scene({
+  cont: true, id: "two-pass", act: 4, title: "两步回归：先估每个组合的 β，再估风险价格",
+  steps: [
+    "对这个因子的暴露，能不能解释平均收益？取41个组合：25个按规模和账面市值比分组，10个按过去的收益分组，也就是动量，还有6个按期限分组的美国国债。第一步：对每个组合，用它的季度收益对因子回归。斜率就是它的 β，说明做市商降杠杆时它会亏多少。",
+    "第二步：在41个组合之间，用平均收益对 β 回归。斜率就是 λ，杠杆风险的价格。截距应该接近零，因为没有暴露的组合不该有溢价。每个组合高出回归线的部分，就是它的定价误差。",
+    "为什么不只用经典的25个规模和价值组合？它们的收益大约只由3个共同因子驱动，所以几乎任何和这些因子相关的变量都能拟合它们。加入动量和债券、只用一个因子、并让理论事先确定符号，靠运气通过检验就难得多。"
+  ],
+  svg() {
+    let s = carry(BETAF(), F_BETAF, null, [60, 26, 380], { md: 0.1 });
+    [["25 个规模 × 账面市值比", 470], ["10 个动量", 760], ["6 个美国国债", 960]].forEach(([t, x], i) => {
+      s += B(x, 34, [270, 180, 180][i], 50, t, { k: "tile", size: 17, s: 0, d: 0.4 + i * 0.25, fx: "pop" });
+    });
+    const r = rnd(5), X0 = 110, Y0 = 300, w = 400;
+    s += G(L(X0, Y0, X0 + w, Y0, { col: "line2", sw: 2 }) + L(X0 + w / 2, 160, X0 + w / 2, 440, { col: "line2", sw: 2 }) +
+      T(X0 + w, Y0 + 22, "杠杆因子 →", { size: 15, a: "end", col: "ink3" }) + T(X0 + w / 2 + 8, 172, "组合收益", { size: 15, col: "ink3" }) +
+      T(X0 + w / 2, 140, "第一步 · 单个组合，按时间", { size: 18, w: 700, a: "middle" }), { s: 0, d: 1.2 });
+    let pts = "";
+    for (let i = 0; i < 26; i++) { const x = (r() + r() + r() - 1.5) * 1.3, y = 0.6 * x + (r() + r() - 1) * 0.7; pts += circ(X0 + w / 2 + x * 90, Y0 - y * 90, 5, { col: "ink2", st: "fill-opacity:.6" }); }
+    s += G(pts, { s: 0, d: 1.4 });
+    s += L(X0 + 30, Y0 + 0.6 * 170 * 90 / 90, X0 + w - 30, Y0 - 0.6 * 170 * 90 / 90, { col: "blue", sw: 3, s: 0, d: 2, fx: "draw" });
+    s += T(X0 + w - 20, 200, "斜率 = β", { size: 18, w: 700, a: "end", col: "blue-ink", s: 0, d: 2.4 });
+    s += G(pass2(), { s: 1, fx: "pop" });
+    [["25 个组合 ≈ 3 个因子", "容易拟合"], ["+ 动量，+ 债券", "更难拟合"], ["一个因子，符号由理论定", "运气的空间更小"]].forEach(([t, sub], i) => {
+      s += B(80 + i * 360, 474, 340, 72, t, { k: i ? "green" : "red", size: 18, sub, s: 2, d: i * 0.5, fx: "pop" });
+    });
+    return s;
+  }
+});
+
+/* 21 · the fit */
+scene({
+  cont: true, id: "result", act: 4, title: "一个杠杆因子给41个组合定价，效果和五个因子相当",
+  steps: [
+    "这是第二步的拟合结果。CAPM 只有大盘一个因子，能解释这些组合平均收益差异的10%。Fama–French 三因子在大盘之外，再加上小盘减大盘、价值减成长两个组合，能解释16%。两者的截距都超过每年3%。",
+    "杠杆因子单独就能解释77%，截距是0.12%，约等于零。五因子基准在这三个因子之外，再加上动量和收益率曲线的水平，多用四个因子，达到81%。在杠杆之外再加大盘收益，没有任何帮助。",
+    "画出来，实际平均收益和预测值沿着对角线排列，动量和债券也一样，而三因子在这些地方偏得很远。有两个组合很突出：过去的赢家，以及最小的成长股，后者每个模型都难以解释。"
+  ],
+  svg() {
+    let s = carry(pass2(), F_PASS2, null, [940, 24, 220], { md: 0.1, g: { x: 2 } });
+    s += T(100, 140, "能解释的平均收益差异（adj. R²）", { size: 17, w: 700, col: "ink2", s: 0, d: 0.3 });
+    s += L(100, 450, 740, 450, { col: "line2", sw: 2, s: 0, d: 0.3 });
+    FITS.forEach(([t, r2, a0], i) => {
+      const x = 150 + i * 125, h = r2 * 290, st = i < 2 ? 0 : 1, o = { s: st, d: (st ? 0.3 : 0.5) + (i % 3) * 0.4 };
+      s += B(x - 42, 450 - h, 84, h, "", { k: i === 3 ? "orange" : "tile", r: 4, ...o, fx: "grow-y" });
+      s += T(x, 440 - h, fx2(r2), { size: 19, w: 700, a: "middle", ...o });
+      s += T(x, 472, t, { size: 15, w: 700, a: "middle", col: i === 3 ? "orange-ink" : "ink2", ...o });
+      s += T(x, 496, "截距 " + fx2(a0) + "%", { size: 13, a: "middle", col: Math.abs(a0) > 3 ? "red" : "ink3", ...o });
+    });
+    s += realized(true);
+    return s;
+  }
+});
+
+/* 24 · the misses, group by group */
+scene({
+  cont: true, id: "scorecard", act: 4, title: "杠杆因子的定价误差最小",
+  steps: [
+    "R平方用一个数概括拟合程度。论文还问：每个模型到底差多远？这就是平均绝对定价误差，也就是 MAPE：组合的实际收益和模型预测之间的平均距离。作为参照，要解释的平均超额收益是每年6.45%。",
+    "真正拉开差距的是动量和债券。在动量组合上，三因子平均每年偏差3.75%，杠杆因子是1.79%；在债券上，是1.59%对0.37%。把截距也算进去，因为截距是每个组合都有的偏差，杠杆因子的总偏差1.31%，是六个模型里最低的，比五因子模型的1.66%还低。",
+    "第二种检验把偏差平方后加总，每个偏差按它的估计精度加权，用来检验41个偏差是否全为零。数值越低越好：杠杆因子是67.9，五因子是110.2，三因子是167.5。而且它的风险价格是显著的：经过 Shanken 修正，也就是考虑到 β 是估计出来、而不是已知的，t 统计量仍有3.12。",
+    "不过，这个检验拒绝了所有模型，杠杆模型也不例外。偏差集中在前面那两个突出的组合上：过去的赢家和小盘成长股。去掉其中任何一个，杠杆模型的 p 值就升到27%或18%，不再被拒绝；五因子模型的 p 值仍然是零。"
+  ],
+  svg() {
+    let s = carry(realized(false), F_RS, null, [990, 24, 170], { md: 0.1 });
+    const CX = j => 395 + j * 95, lev = j => j === 4;
+    s += B(CX(4) - 47, 124, 94, 296, "", { k: "orange", r: 10, st: "fill-opacity:.35", s: 1, d: 0.2, fx: "pop" });
+    s += T(90, 104, "要解释的平均超额收益：" + fx2(AVG_ER) + "%/年", { size: 17, w: 700, col: "ink2", s: 0, d: 0.3 });
+    MODELS.forEach((m, j) => { s += T(CX(j), 150, m, { size: 15, w: 700, a: "middle", col: lev(j) ? "orange-ink" : "ink2", s: 0, d: 0.5 }); });
+    s += T(90, 150, "平均绝对误差", { size: 15, col: "ink3", s: 0, d: 0.5 });
+    [["规模–价值", 196, 0], ["动量", 240, 1], ["债券", 284, 1]].forEach(([t, y, st], g) => {
+      s += T(90, y, t, { size: 18, w: 700, s: st, d: 0.6 + g * 0.5 });
+      MAPE[g].forEach((v, j) => { s += T(CX(j), y, fx2(v), { size: 18, w: lev(j) ? 750 : 400, a: "middle", col: g && j === 1 ? "red" : lev(j) ? "orange-ink" : "ink", s: st, d: 0.7 + g * 0.5 }); });
+    });
+    s += L(90, 310, 920, 310, { col: "line2", sw: 1.5, s: 1, d: 1.6 });
+    s += T(90, 344, "总计（含截距）", { size: 18, w: 700, s: 1, d: 1.8 });
+    MAPE_TOT.forEach((v, j) => { s += T(CX(j), 344, fx2(v), { size: 18, w: 750, a: "middle", col: lev(j) ? "orange-ink" : "ink", s: 1, d: 1.9 }); });
+    s += T(90, 396, "误差的 χ²", { size: 18, w: 700, s: 2 });
+    CHI2.forEach((v, j) => { s += T(CX(j), 396, fx1(v), { size: 18, w: lev(j) ? 750 : 400, a: "middle", col: lev(j) ? "orange-ink" : "ink", s: 2, d: 0.4 }); });
+    s += T(90, 432, "λ：Shanken t = " + fx2(T_LAM) + "，显著", { size: 17, w: 700, col: "orange-ink", s: 2, d: 1.6 });
+    s += B(960, 250, 210, 100, "MAPE", { k: "tile", size: 20, sub: ["平均", "|实际 − 预测|"], s: 0, d: 1.2, fx: "pop" });
+    s += B(960, 380, 210, 100, "χ²", { k: "tile", size: 20, sub: ["误差平方", "按精度加权"], s: 2, d: 1, fx: "pop" });
+    s += T(90, 478, "χ² p 值，%", { size: 16, w: 700, col: "ink2", s: 3 });
+    ["全部 41 个", "去掉 S1B1", "去掉 Mom 10", "两个都去掉"].forEach((t, k) => { s += T(400 + k * 140, 478, t, { size: 15, w: 700, a: "middle", col: "ink3", s: 3 }); });
+    [["5 因子", 0], ["杠杆", 1]].forEach(([t, r], i) => {
+      s += T(90, 510 + i * 32, t, { size: 17, w: 700, col: r ? "orange-ink" : "ink", s: 3, d: 0.4 + i * 0.4 });
+      PDROP[r].forEach((v, k) => { s += T(400 + k * 140, 510 + i * 32, fx1(v), { size: 17, w: 700, a: "middle", col: v >= 5 ? "green-ink" : "red", s: 3, d: 0.5 + i * 0.4 + k * 0.3 }); });
+    });
+    s += T(990, 528, "低于 5%：拒绝", { size: 15, col: "ink3", s: 3, d: 0.4 });
+    return s;
+  }
+});
+
+/* 22 · the size of λ */
+scene({
+  cont: true, id: "lambda", act: 4, title: "62%的风险价格，是被噪声放大的",
+  steps: [
+    "杠杆风险的价格本身，也就是第二步回归的斜率，是每年62%，在各组资产上都差不多：规模与价值组合上56%，规模与动量组合上70%，国债上53%。62%的风险溢价看起来很离谱，但要记住，这个因子不是一个可交易的收益，而且噪声很大。",
+    "把因子看成真实信号，加上和任何收益都无关的噪声。噪声不改变协方差，所以拟合效果不变。但它放大了因子的方差，于是每个 β 都变小，而 λ，也就是每单位 β 的收益，按同样的比例变大：大约6倍。",
+    "把这一点还原回去，一个跟踪真实信号的组合每年大约赚10%，和常见的因子差不多。同样的噪声也解释了，为什么每个组合对这个因子的时间序列拟合都很弱，而 β 却和平均收益排得很整齐。"
+  ],
+  svg() {
+    let s = put(realized(false), F_RS, [990, 24, 170]);
+    s += T(100, 140, "杠杆风险的价格 λ，%/年", { size: 17, w: 700, col: "ink2", s: 0, d: 0.3 });
+    s += L(100, 450, 640, 450, { col: "line2", sw: 2, s: 0, d: 0.3 });
+    [["全部 41 个", LAMS[0]], ["规模–价值", LAMS[1]], ["规模–动量", LAMS[2]], ["美国国债", LAMS[3]]].forEach(([t, v], i) => {
+      const x = 160 + i * 130, h = v * 4;
+      s += B(x - 45, 450 - h, 90, h, "", { k: i ? "tile" : "orange", r: 4, s: 0, d: 0.5 + i * 0.4, fx: "grow-y" });
+      s += T(x, 440 - h, r0(v) + "%", { size: 19, w: 700, a: "middle", s: 0, d: 0.6 + i * 0.4 });
+      s += T(x, 474, t, { size: 15, a: "middle", col: "ink2", s: 0, d: 0.5 + i * 0.4 });
+    });
+    s += B(720, 236, 420, 64, "因子 = 信号 + 噪声", { k: "tile", size: 23, s: 1, fx: "pop" });
+    s += T(740, 336, "与收益的协方差：不变", { size: 18, s: 1, d: 0.8 });
+    s += FX(740, 376, "Var(因子) ≈ " + NOISE + " × Var(信号)", { size: 20, w: 700, s: 1, d: 1.4 });
+    s += FX(740, 420, "β ÷ " + NOISE + "   ⇒   λ × " + NOISE, { f: "disp", size: 26, w: 750, col: "orange-ink", s: 1, d: 2 });
+    s += LAMTR({ s: 2, fx: "pop" });
+    return s;
+  }
+});
+
+/* 26 · Adrian, Etula and Muir's answer */
+scene({
+  cont: true, id: "aem-answer", act: 4, title: "一个杠杆因子，同时给股票和债券定价",
+  steps: [
+    "这就是 Adrian、Etula 和 Muir 的答案。做市商的杠杆，衡量的是一美元对它们值多少。融资收紧时，做市商被迫降杠杆，而那正是一美元对它们最值钱的时候。",
+    "作为单一因子，做市商杠杆在规模与价值组合上胜过 Fama–French 因子，解释力74%对68%；在国债上胜过收益率曲线的水平因子，85%对78%。在规模与动量组合上，它的解释力不如四因子，51%对84%，但它没有被拒绝，四因子模型却被拒绝了。把41个组合放在一起，它和四五个因子的模型不相上下，风险价格显著，而且在每一组上都差不多。",
+    "所以，证据支持这样的理论：做市商的杠杆随融资约束而变动。它也给平均收益一个经济上的解释：一项资产如果恰好在做市商被迫抛售时亏钱，平均来说就得多付一些。"
+  ],
+  svg() {
+    let s = carry(LAMTR(), F_LAMTR, null, [960, 24, 200], { md: 0.1 });
+    [["融资收紧", "red"], ["做市商被迫降杠杆", "amber"], ["一美元对它们最值钱", "orange"]].forEach(([t, k], i) => {
+      s += B(70 + i * 370, 100, 320, 70, t, { k, size: 19, s: 0, d: 0.4 + i * 0.6, fx: "pop" });
+      if (i < 2) s += AR(394 + i * 370, 135, 436 + i * 370, 135, { s: 0, d: 0.8 + i * 0.6 });
+    });
+    s += T(600, 206, "杠杆低 ⇔ M 高：杠杆衡量做市商的 M", { size: 18, w: 700, a: "middle", col: "ink2", s: 0, d: 2 });
+    s += T(100, 250, "各组的 adj. R²：单用杠杆（蓝）对比基准（灰）", { size: 16, w: 700, col: "ink2", s: 1 });
+    s += L(100, 500, 700, 500, { col: "line2", sw: 2, s: 1 });
+    BYSET.forEach(([g, bench, rb, rl], i) => {
+      const x = 200 + i * 200, o = { s: 1, d: 0.3 + i * 0.8 };
+      [[rb, "tile", x - 66], [rl, "blue", x + 6]].forEach(([v, k, bx], j) => {
+        s += B(bx, 500 - v * 260, 60, v * 260, "", { k, r: 4, ...o, d: o.d + j * 0.2, fx: "grow-y" });
+        s += T(bx + 30, 490 - v * 260, fx2(v), { size: 17, w: 700, a: "middle", col: j ? "blue-ink" : "ink2", ...o, d: o.d + j * 0.2 });
+      });
+      s += T(x, 524, g, { size: 16, w: 700, a: "middle", ...o }) + T(x, 545, "vs. " + bench, { size: 13, a: "middle", col: "ink3", ...o });
+    });
+    s += B(760, 250, 400, 120, "全部 41 个：不输 4–5 个因子", { k: "blue", size: 20, sub: ["adj. R² " + fx2(FITS[3][1]) + " vs. " + fx2(FITS[2][1]) + "（五因子）", "λ 显著，各组相近"], s: 1, d: 2.8, fx: "pop" });
+    s += B(760, 400, 400, 130, "符合融资约束理论", { k: "orange", size: 20, sub: ["平均收益：补偿", "在做市商被迫抛售时亏钱"], s: 2, fx: "pop" });
+    return s;
+  }
+});
+
+/* 23 · the answer */
+scene({
+  id: "takeaways", act: 5, title: "缺资本时，做市商会提高即时性和杠杆风险的价格",
+  steps: [
+    "回到开头的问题：做市商缺资本时，价格会怎样？以天为尺度，马上成交变贵了。做市商对承担库存的每一单位风险要价更高，所以提供流动性的收益和它的夏普比率，都随 VIX 上升。",
+    "以几十年为尺度，做市商降杠杆时亏钱的资产，平均要支付溢价：只用做市商杠杆的冲击这一个因子，就能给规模、价值、动量和国债组合定价。这个结果仍有争议：后来一项研究改用市值而不是账面值来衡量做市商的资本，得到了相反的符号。",
+    "两者来自同一个机制：融资收紧，迫使做市商收缩资产负债表。两篇论文还用了同一个办法，通过看不见的东西留下的痕迹去测量它：用昨天的收益看做市商的库存，用杠杆看一美元对做市商值多少。"
+  ],
+  svg() {
+    let s = "";
+    [
+      ["缺资本时，做市商对即时性要价更高。", "反转收益和它的夏普比率都随 VIX 上升。", "orange"],
+      ["做市商降杠杆时亏钱的资产，要支付溢价。", "一个杠杆因子给股票和债券定价；符号仍有争议。", "blue"],
+      ["同一个机制：融资收紧，资产负债表收缩。", "从痕迹去测：昨天的收益，做市商的杠杆。", "amber"]
+    ].forEach(([t, sub, col], i) => {
+      const y = 70 + i * 160;
+      s += G(B(80, y, 1040, 135, "", { k: "card", r: 16 }) + circ(130, y + 67, 24, { col }), { s: i, fx: "rise" });
+      s += T(190, y + 60, t, { f: "disp", size: 28, w: 750, s: i, d: 0.15, fx: "rise" });
+      s += T(190, y + 98, sub, { size: 20, col: "ink2", s: i, d: 0.3 });
+    });
+    return s;
+  }
+});
+
+/* ---------- the narration's numbers must match the computed ones ---------- */
+const SAYS = {
+  immediacy: [[SALE], [P0, P_SALE, P_NEXT], [D_INV, 2007, 2009]],
+  "two-causes": [[D_ALL, D_INFO], [SALE, D_INV], []],
+  dealer: [[], [SALE], [], []],
+  impact: [[], [], [], [cents(PHI), cents(IG), SALE, D_INFO, D_INV]],
+  rebound: [[D_INFO, D_INFO], [D_INV, D_INV], []],
+  "per-dollar": [[r0(MARGIN * 100), SALE, r0(GAIN), r0(ROC)], [fx1(SQ2PI)], [], [cents(IG2), D_ALL2, D_INV2, r0(ROC2)]],
+  proxy: [[], [], []],
+  average: [[1998, 2010, fx2(N_MEAN[0]), fx2(N_SHARPE[0]), fx2(N_SHARPE[3])], [fx2(N_WORST[0]), r0(-N_WORST[3])], [fx2(N_MEAN[1])]],
+  vix: [[1998, 2000, 2001, 2008, 1998, 2007, "0.2"], [500, 30, 2007], []],
+  predict: [[5], [2001], [250, r0(SQ250), fx2(B_VIX[0]), r0(SQ250), fx2(B_VIX[0]), fx2(N_MEAN[0])]],
+  robust: [[], [r0(R2D * 100), r0(R2M * 100)], [fx2(IND_HI), VIX_HI]],
+  sharpe: [[], [], [fx2(KAPPA), fx1(EABS)], [fx2(B_SR[0])]],
+  "nagel-answer": [[2007, 2009, 2006], [SALE, D_ALL2, D_ALL], []],
+  "balance-sheet": [[BS_A, BS_E, LEV], [r0(HC * 100), LEVMAX, r0(MARGIN * 100)], [r0(SHOCK * 100), LOSS, r0(HC2 * 100), E2, LEVMAX2, A2, SELL], [LEVMAX2]],
+  sdf: [[], [fx1(PN), fx1(MN), fx1(PS), fx1(MS), r0(EM)], [r0(-RS), r0(RN), r0(ER)], []],
+  "whose-m": [[], [], []],
+  "leverage-sdf": [[LEV, LEVMAX2], [LEV, fx1(MN), LEVMAX2, fx1(MS)], [r0(ER_CHECK)], []],
+  procyclical: [[], [], []],
+  measure: [[1968, 2009, 1968, 2010, th(FF_A), th(FF_L), FF_E, r0(FF_LEV)], [], CORR.map(c => fx2(Math.abs(c)))],
+  history: [[1970, 1987, 2008], [], [1994]],
+  beta: [[fx2(Bm), fx1(MCHK[0]), fx1(MCHK[1])], [], [], [fx2(LN2), r0(SWING), r0(RN), r0(-RS), fx2(BETA), fx1(LAMB), fx2(BETA), fx1(LAMB), r0(ER_BETA)]],
+  "two-pass": [[N_ALL, ...N_PORT], [N_ALL], [N_PORT[0], 3]],
+  result: [[r0(FITS[0][1] * 100), r0(FITS[1][1] * 100), 3], [r0(FITS[3][1] * 100), fx2(FITS[3][2]), r0(FITS[2][1] * 100)], []],
+  scorecard: [[fx2(AVG_ER)], [fx2(MAPE[1][1]), fx2(MAPE[1][4]), fx2(MAPE[2][1]), fx2(MAPE[2][4]), fx2(MAPE_TOT[4]), fx2(MAPE_TOT[3])],
+    [N_ALL, fx1(CHI2[4]), fx1(CHI2[3]), fx1(CHI2[1]), fx2(T_LAM)], [r0(PDROP[1][1]), r0(PDROP[1][2])]],
+  lambda: [[r0(LAMS[0]), r0(LAMS[1]), r0(LAMS[2]), r0(LAMS[3]), r0(LAMS[0])], [NOISE], [r0(LAM_TR)]],
+  "aem-answer": [[], [r0(BYSET[0][3] * 100), r0(BYSET[0][2] * 100), r0(BYSET[2][3] * 100), r0(BYSET[2][2] * 100), r0(BYSET[1][3] * 100), r0(BYSET[1][2] * 100), N_ALL], []],
+  takeaways: [[], [], []]
+};
+/* The Chinese narration writes amounts in Chinese units ($10m = 1000万, $200m = 2亿, $2,075bn = 2.075万亿);
+   scenes whose numbers it says differently list them here, computed from the same values. */
+const wan = m => r0(m * 100), yi = m => String(m / 100), wanyi = bn => String(bn / 1000), qianyi = bn => String(bn * 10);
+const SAYS_ZH = {
+  ...SAYS,
+  immediacy: [[wan(SALE)], [P0, P_SALE, P_NEXT], [D_INV, 2007, 2009]],
+  "two-causes": [[D_ALL, D_INFO], [wan(SALE), D_INV], []],
+  dealer: [[], [wan(SALE)], [], []],
+  impact: [[], [], [], [cents(PHI), cents(IG), wan(SALE), D_INFO, D_INV]],
+  "per-dollar": [[r0(MARGIN * 100), wan(SALE), r0(GAIN), r0(ROC)], [fx1(SQ2PI)], [], [cents(IG2), D_ALL2, D_INV2, r0(ROC2)]],
+  predict: [[5], [2001, 4], SAYS.predict[2]],
+  "nagel-answer": [[2007, 2009, 2006], [wan(SALE), D_ALL2, D_ALL], []],
+  "balance-sheet": [[yi(BS_A), wan(BS_E), LEV], [r0(HC * 100), LEVMAX, r0(MARGIN * 100)], [r0(SHOCK * 100), wan(LOSS), r0(HC2 * 100), wan(E2), LEVMAX2, wan(A2), yi(SELL)], [LEVMAX2]],
+  measure: [[1968, 2009, 1968, 2010, wanyi(FF_A), wanyi(FF_L), qianyi(FF_E), r0(FF_LEV)], [], SAYS.measure[2]]
+};
+(function checkNumbers() {
+  const zh = /[一-鿿]/.test(SCENES[1].steps[0]);
+  const tok = t => (t.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || []).sort().join(" ");
+  for (const sc of SCENES) {
+    if (sc.id === "start") continue;
+    const want = (zh && SAYS_ZH[sc.id]) || SAYS[sc.id];
+    if (!want || want.length !== sc.steps.length) throw new Error("numbers: no list for every step of " + sc.id);
+    sc.steps.forEach((t, k) => {
+      const got = tok(t), exp = want[k].map(String).sort().join(" ");
+      if (got !== exp) throw new Error("numbers in " + sc.id + " step " + k + ": the narration says [" + got + "], the story computes [" + exp + "]");
+    });
+  }
+})();
+/* ---------- the player ---------- */
+(function () {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), tickBar = $("tick"), hint = $("hint"), rail = $("rail");
+  const eyebrow = $("eyebrow"), titleEl = $("title"), narr = $("narr"), countEl = $("count");
+  const btnPrev = $("prev"), btnNext = $("next"), btnPlay = $("play"), playText = $("playText"), playIcon = $("playIcon");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const btnSnd = $("snd"), sndIcon = $("sndIcon");
+  const SND_ON = '<path d="M1.5 5.8h3L8.8 2.3v11.4L4.5 10.2h-3z"/><path d="M11 5.3a3.8 3.8 0 0 1 0 5.4M12.9 3.4a6.5 6.5 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+  const SND_OFF = '<path d="M1.5 5.8h3L8.8 2.3v11.4L4.5 10.2h-3z"/><path d="M11 5.8l4.2 4.4M15.2 5.8 11 10.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+
+  /* narration: one clip per step, voice/<scene>-<step>.m4a */
+  const audio = new Audio(), ahead = new Audio();
+  audio.preload = ahead.preload = "auto";
+  let voiceOn = true, touched = false, clipKey = "", voiceBad = false, said = 0;
+  try { voiceOn = localStorage.getItem("agwd-voice") !== "off"; } catch (e) { /* ignore */ }
+  const clipOf = (i, k) => `voice/${SCENES[i].id}-${k}.m4a`;
+  ["pointerdown", "keydown", "touchstart"].forEach(t => document.addEventListener(t, () => { touched = true; }, { capture: true, passive: true }));
+  const PLAY = '<path d="M4 2.5v11l9.5-5.5z"/>', PAUSE = '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>';
+
+  /* build every scene once */
+  SCENES.forEach(sc => {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 1200 675");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = `<g class="cam">${sc.svg()}</g>`;
+    stage.insertBefore(svg, tickBar);
+    sc.el = svg;
+    sc.items = Array.from(svg.querySelectorAll("[data-s],[data-x],[data-m]"));
+    sc.items.forEach(el => {
+      if (el.dataset.s != null || el.dataset.x != null) el.classList.add("anim");
+      if (el.dataset.count != null || el.dataset.type != null) el._full = el.textContent;
+    });
+  });
+  SCENES.forEach((sc, i) => { if (SCENES[i + 1] && SCENES[i + 1].cont) sc.el.classList.add("nocam"); });
+
+  /* numbers that count and text that types */
+  const delayOf = el => { const m = /--d:([\d.]+)s/.exec(el.getAttribute("style") || ""); return m ? parseFloat(m[1]) * 1000 : 0; };
+  const fmt = (el, v) => { const k = +(el.dataset.dec || 0); return el.dataset.fmt.replace("{}", v.toLocaleString("en-US", { minimumFractionDigits: k, maximumFractionDigits: k })); };
+  const stop = el => { if (el._raf) cancelAnimationFrame(el._raf); el._raf = 0; };
+  function finish(el) {
+    stop(el);
+    el.textContent = el.dataset.count != null ? fmt(el, +el.dataset.count) : el._full;
+  }
+  function run(el, on, animate) {
+    stop(el);
+    if (!on) { el.textContent = el.dataset.count != null ? fmt(el, +el.dataset.from) : ""; return; }
+    if (!animate || reduce.matches) { finish(el); return; }
+    const dur = +el.dataset.dur || 1000, t0 = performance.now() + delayOf(el);
+    const counting = el.dataset.count != null, a = +el.dataset.from, b = +el.dataset.count;
+    el.textContent = counting ? fmt(el, a) : "";
+    const step = now => {
+      const p = Math.min(1, Math.max(0, (now - t0) / dur));
+      if (counting) el.textContent = fmt(el, a + (b - a) * p);
+      else el.textContent = el._full.slice(0, Math.round(el._full.length * p));
+      if (p < 1) el._raf = requestAnimationFrame(step); else el._raf = 0;
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
+  /* put scene sc at step k */
+  function apply(sc, k, animate) {
+    const svg = sc.el;
+    svg.dataset.k = k;
+    svg.classList.toggle("instant", !animate);
+    svg.classList.toggle("fwd", !!animate);
+    for (const el of sc.items) {
+      const d = el.dataset;
+      if (d.s != null || d.x != null) {
+        const on = (d.s == null || +d.s <= k) && (d.x == null || k < +d.x);
+        const was = el.classList.contains("on");
+        const live = d.count != null || d.type != null;
+        if (on !== was) { el.classList.toggle("on", on); if (live) run(el, on, animate); }
+        else if (on && live && !animate) finish(el);
+      }
+      if (d.m != null) el.classList.toggle("moved", k >= +d.m);
+    }
+    if (!animate) {
+      svg.getBoundingClientRect();
+      requestAnimationFrame(() => svg.classList.remove("instant"));
+    }
+  }
+
+  /* rail of scenes, grouped by act */
+  const segs = [];
+  ACTS.forEach((name, ai) => {
+    const idx = SCENES.map((sc, i) => (sc.act === ai ? i : -1)).filter(i => i >= 0);
+    if (!idx.length) return;
+    const act = document.createElement("div");
+    act.className = "act";
+    act.style.setProperty("--n", idx.length);
+    act.style.flexGrow = idx.length + 1.6;
+    act.innerHTML = `<div class="act-name" title="${name}">${RAIL[ai] || name}</div><div class="segs"></div>`;
+    const box = act.querySelector(".segs");
+    idx.forEach(i => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "seg";
+      b.setAttribute("aria-label", `第 ${i + 1} 幕：${SCENES[i].title}`);
+      b.innerHTML = "<i></i>";
+      b.addEventListener("click", e => { e.stopPropagation(); show(i, 0, "fwd"); arm(); });
+      box.appendChild(b); segs[i] = b;
+    });
+    act.dataset.act = ai;
+    rail.appendChild(act);
+  });
+
+  /* the article under the player: written for reading, in a straight line, with a few pictures */
+  let tx = "";
+  const ART = $("article") ? JSON.parse($("article").textContent || "{}") : {}; // the article is optional
+  if (ART.summary) $("transcriptBox").querySelector("summary").textContent = ART.summary;
+  (ART.sections || []).forEach(sec => {
+    const fi = sec.fig ? SCENES.findIndex(sc => sc.id === sec.fig.scene) : -1;
+    const fig = fi >= 0 ? `<figure class="stage frame" data-i="${fi}" data-k="${sec.fig.step}"></figure>` +
+      (sec.fig.caption ? `<p class="figcap">${esc(sec.fig.caption)}</p>` : "") : "";
+    const at = fi >= 0 && sec.fig.after != null ? sec.fig.after : sec.p.length - 1;
+    tx += `<section><h3>${esc(sec.h)}</h3>` + sec.p.map((p, j) => (typeof p === "string" ? `<p>${esc(p)}</p>` : p.insight ? `<p class="insight">${esc(p.insight)}</p>` :
+      p.link ? `<p class="cta-link"><a href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.text)}</a></p>` :
+      `<ol>${p.list.map(li => `<li>${esc(li)}</li>`).join("")}</ol>`) + (j === at ? fig : "")).join("") + `</section>`;
+  });
+  if ($("transcript")) $("transcript").innerHTML = tx;
+  // a few still pictures at the turns of the story, drawn the first time the text is opened
+  function still(sc, k) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 1200 675");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", sc.title);
+    svg.setAttribute("class", "active");
+    svg.dataset.k = k;
+    svg.innerHTML = `<g class="cam">${sc.svg()}</g>`;
+    svg.querySelectorAll("[data-s],[data-x],[data-m]").forEach(el => {
+      const d = el.dataset;
+      if (d.s != null || d.x != null) {
+        el.classList.add("anim");
+        if ((d.s == null || +d.s <= k) && (d.x == null || k < +d.x)) el.classList.add("on");
+      }
+      if (d.m != null && k >= +d.m) el.classList.add("moved");
+      if (d.count != null) el.textContent = fmt(el, +d.count);
+    });
+    return svg;
+  }
+  if ($("transcriptBox")) $("transcriptBox").addEventListener("toggle", e => {
+    if (!e.target.open) return;
+    document.querySelectorAll(".tx .frame:empty").forEach(f => f.appendChild(still(SCENES[+f.dataset.i], +f.dataset.k)));
+  });
+
+  /* navigation */
+  let cur = -1, step = 0, clicks = 0;
+  const last = () => cur === SCENES.length - 1 && step === SCENES[cur].steps.length - 1;
+  function show(i, k, how) {
+    const sc = SCENES[i];
+    if (i !== cur) {
+      if (cur >= 0) {
+        const old = SCENES[cur], oi = cur;
+        old.el.classList.remove("active");
+        old.el.classList.add("leaving");
+        setTimeout(() => { old.el.classList.remove("leaving"); if (cur !== oi) apply(old, -1, false); }, 700);
+        if (sc.act !== old.act && how !== "back" && !/^practice-/.test(sc.id)) flashAct(sc.act);
+      }
+      stage.classList.toggle("back", how === "back");
+      stage.classList.toggle("cont", !!sc.cont && how !== "back");
+      sc.el.classList.remove("leaving");
+      sc.el.classList.add("active");
+      if (how === "back" || reduce.matches) apply(sc, k, false);
+      else {
+        apply(sc, -1, false);
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (cur === i) apply(sc, step, true); }));
+      }
+    } else apply(sc, k, how !== "back");
+    cur = i; step = k;
+    ui();
+    speak();
+  }
+  function nextStep() {
+    const sc = SCENES[cur];
+    if (step < sc.steps.length - 1) show(cur, step + 1, "step");
+    else if (cur < SCENES.length - 1) show(cur + 1, 0, "fwd");
+    else pause();
+  }
+  function prevStep() {
+    if (step > 0) show(cur, step - 1, "back");
+    else if (cur > 0) show(cur - 1, SCENES[cur - 1].steps.length - 1, "back");
+  }
+  // by hand, Next and Back go one sentence at a time through a step's clip, then on to the next step
+  function next() { if (!toLine(subAt + 1)) nextStep(); }
+  function prev() { if (!toLine(subAt - 1)) prevStep(); }
+  function ui() {
+    const sc = SCENES[cur];
+    eyebrow.textContent = cur === 0 ? "动画故事" : ACTS[sc.act];
+    titleEl.textContent = sc.title;
+    $("narrFull").textContent = sc.steps[step];
+    subsFor(sc.steps[step]);
+    countEl.textContent = `${cur + 1} / ${SCENES.length}`;
+    segs.forEach((b, i) => {
+      const p = i < cur ? 1 : i > cur ? 0 : (step + 1) / SCENES[i].steps.length;
+      b.firstChild.style.setProperty("--p", p);
+      if (i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    rail.querySelectorAll(".act").forEach(a => a.classList.toggle("cur", +a.dataset.act === sc.act));
+    btnPrev.disabled = cur === 0 && step === 0;
+    btnNext.disabled = last();
+    try { history.replaceState(null, "", cur === 0 ? location.pathname + location.search : "#" + sc.id); } catch (e) { /* ignore */ }
+  }
+
+  /* subtitles: a step's narration one short line at a time, in step with its voice */
+  const CJK = /[\u3000-\u9fff\uff00-\uffef]/;
+  function splitLong(p, max, cjk, out) {
+    if (p.length <= max) { out.push(p); return; }
+    const seps = cjk ? /[，：、]/g : /(, |: |; | — )/g;
+    let best = -1, m;
+    const mid = p.length / 2;
+    while ((m = seps.exec(p))) { const at = m.index + m[0].length; if (Math.abs(at - mid) < Math.abs(best - mid)) best = at; }
+    if (best <= 0 || best >= p.length) { out.push(p); return; }
+    splitLong(p.slice(0, best).trim(), max, cjk, out);
+    splitLong(p.slice(best).trim(), max, cjk, out);
+  }
+  function lines(text) {
+    const cjk = CJK.test(text), out = [];
+    const parts = text.match(cjk ? /[^。！？；]+[。！？；]?/g : /[\s\S]+?[.!?]+["'’”)]*(?=\s|$)|[\s\S]+$/g) || [text];
+    parts.map(t => t.trim()).filter(Boolean).forEach(t => splitLong(t, cjk ? 44 : 105, cjk, out));
+    return out;
+  }
+  // how long a line takes to say or read: a Chinese character counts for more than a letter
+  const weight = t => t.length + (t.match(/[\u3000-\u9fff]/g) || []).length * 1.6;
+  let subs = [], subAt = -1, subTimer = 0, subsOn = true;
+  try { subsOn = localStorage.getItem("agwd-subs") !== "off"; } catch (e) { /* ignore */ }
+  function showSub(i) {
+    if (i === subAt || !subs[i]) return;
+    subAt = i;
+    narr.textContent = subs[i];
+    narr.classList.remove("swap"); void narr.offsetWidth; narr.classList.add("swap");
+  }
+  function subsFor(text) {
+    clearTimeout(subTimer);
+    subs = lines(text); subAt = -1;
+    narr.classList.toggle("off", !subsOn);
+    stage.classList.toggle("nosubs", !subsOn);
+    showSub(0);
+    readOn();
+  }
+  // with no voice to follow, each line stays up about as long as it takes to read
+  function readOn() {
+    clearTimeout(subTimer);
+    if (subAt >= subs.length - 1) return;
+    subTimer = setTimeout(() => { if (!voiceDriving()) { showSub(subAt + 1); readOn(); } }, 700 + weight(subs[subAt]) * 62);
+  }
+  const voiceDriving = () => clipKey && clipKey === clipOf(cur, step) && !audio.paused && isFinite(audio.duration);
+  /* where each subtitle line starts in its clip: first a guess from the line's share of
+     the text, then, once the clip is decoded, the pause in the voice nearest each guess */
+  const cues = {};
+  function guessCues(ls, d) {
+    const W = ls.map(weight), total = W.reduce((a, b) => a + b, 0);
+    let sum = 0;
+    return W.map(w => { const t = sum / total * d; sum += w; return t; });
+  }
+  function findCues(key, text) {
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!C || key in cues) return;
+    cues[key] = null;
+    fetch(key).then(r => r.arrayBuffer())
+      .then(b => new Promise((ok, no) => new C(1, 1, 44100).decodeAudioData(b, ok, no)))
+      .then(buf => {
+        const x = buf.getChannelData(0), F = Math.round(buf.sampleRate / 100), n = Math.floor(x.length / F), d = buf.duration;
+        const e = new Float32Array(n);
+        let peak = 0;
+        for (let i = 0; i < n; i++) {
+          let s = 0;
+          for (let j = i * F; j < i * F + F; j++) s += x[j] * x[j];
+          e[i] = Math.sqrt(s / F); peak = Math.max(peak, e[i]);
+        }
+        const gaps = [];   // quiet stretches of at least 0.12 s, in seconds, not counting the silence at the end
+        for (let i = 0, g = -1; i <= n; i++) {
+          const q = i < n && e[i] < peak * 0.05;
+          if (q && g < 0) g = i;
+          if (!q && g >= 0) { if (i - g >= 12 && i / 100 < d - 0.15) gaps.push([g / 100, i / 100]); g = -1; }
+        }
+        // pick one pause per line break, in order: a long pause near its guess scores best, and
+        // a break with no pause near enough keeps its guess at a cost
+        const ls = lines(text), guess = guessCues(ls, d), k = ls.length - 1, m = gaps.length, near = Math.max(1.2, d * 0.12);
+        const NO = -1e9, sc = [], back = [];
+        for (let i = 0; i <= k; i++) { sc.push(new Array(m + 1).fill(NO)); back.push(new Array(m + 1).fill(null)); }
+        sc[0][0] = 0;   // sc[i][j]: the best score with breaks 1..i placed and gaps before j used up
+        for (let i = 1; i <= k; i++) for (let j = 0; j <= m; j++) {
+          if (sc[i - 1][j] === NO) continue;
+          if (sc[i - 1][j] - 0.6 > sc[i][j]) { sc[i][j] = sc[i - 1][j] - 0.6; back[i][j] = [j, -1]; }
+          for (let g = j; g < m; g++) {
+            const dist = Math.abs((gaps[g][0] + gaps[g][1]) / 2 - guess[i]);
+            if (dist >= near) continue;
+            const v = sc[i - 1][j] + gaps[g][1] - gaps[g][0] - 0.15 * dist;
+            if (v > sc[i][g + 1]) { sc[i][g + 1] = v; back[i][g + 1] = [j, g]; }
+          }
+        }
+        let j = 0;
+        for (let jj = 1; jj <= m; jj++) if (sc[k][jj] > sc[k][j]) j = jj;
+        const out = new Array(k + 1).fill(0);
+        for (let i = k; i > 0; i--) { const [pj, g] = back[i][j]; out[i] = g < 0 ? guess[i] : Math.max(gaps[g][0], gaps[g][1] - 0.08); j = pj; }
+        for (let i = 1; i <= k; i++) out[i] = Math.max(out[i], out[i - 1] + 0.2);
+        cues[key] = out;
+      }).catch(() => {});
+  }
+  const cueTimes = () => (cues[clipKey] && cues[clipKey].length === subs.length ? cues[clipKey] : guessCues(subs, audio.duration));
+  audio.addEventListener("timeupdate", () => {
+    if (!voiceDriving() || !subs.length) return;
+    clearTimeout(subTimer);
+    const c = cueTimes();
+    let i = 0;
+    while (i < c.length - 1 && audio.currentTime >= c[i + 1]) i++;
+    showSub(i);
+  });
+  // go to subtitle line i of this step, taking the voice with it; false when there is no such line
+  function toLine(i) {
+    if (i < 0 || i >= subs.length) return false;
+    const voice = voiced() && clipKey === clipOf(cur, step) && isFinite(audio.duration);
+    if (!voice && (voiced() || !subsOn)) return false;
+    showSub(i);
+    if (voice) { audio.currentTime = cueTimes()[i] + 0.01; if (audio.paused) audio.play().catch(() => {}); }
+    else readOn();
+    return true;
+  }
+  function toggleSubs() {
+    subsOn = !subsOn;
+    narr.classList.toggle("off", !subsOn);
+    stage.classList.toggle("nosubs", !subsOn);
+    try { localStorage.setItem("agwd-subs", subsOn ? "on" : "off"); } catch (e) { /* ignore */ }
+  }
+
+  /* autoplay */
+  let playing = false, timer = 0;
+  const voiced = () => voiceOn && touched && !voiceBad;
+  function speak() {
+    audio.pause();
+    if (!voiceOn || !touched) { clipKey = ""; return; }
+    const key = clipOf(cur, step);
+    clipKey = key; voiceBad = false;
+    audio.src = key;
+    findCues(key, SCENES[cur].steps[step]);
+    const tok = ++said, p = audio.play();
+    if (p && p.catch) p.catch(e => { if (tok === said && e.name !== "AbortError") { voiceBad = true; if (playing) arm(); } });
+    musicOn();
+    const n = step < SCENES[cur].steps.length - 1 ? [cur, step + 1] : cur < SCENES.length - 1 ? [cur + 1, 0] : null;
+    if (n) { ahead.src = clipOf(n[0], n[1]); findCues(clipOf(n[0], n[1]), SCENES[n[0]].steps[n[1]]); }
+  }
+  /* a longer breath between scenes than between steps */
+  const gap = () => (step === SCENES[cur].steps.length - 1 ? 1300 : 650);
+  const advance = () => { if (last()) { pause(); return; } nextStep(); arm(); };
+  const tick = ms => { void tickBar.offsetWidth; tickBar.style.animation = `tick ${ms}ms linear forwards`; };
+  audio.addEventListener("ended", () => {
+    if (!playing || !voiced()) return;
+    clearTimeout(timer); timer = setTimeout(advance, gap());
+  });
+  audio.addEventListener("error", () => { if (!audio.src || !clipKey) return; voiceBad = true; if (playing) arm(); });
+  const dwell = () => Math.min(11500, Math.max(4200, 2000 + SCENES[cur].steps[step].length * 46));
+  function arm() {
+    clearTimeout(timer);
+    tickBar.style.animation = "none";
+    if (!playing) return;
+    if (voiced()) {
+      const key = clipKey;
+      const go = () => { if (key === clipKey && playing && voiced()) tick(Math.max(0, audio.duration - audio.currentTime) * 1000 + gap()); };
+      if (audio.readyState >= 1 && isFinite(audio.duration)) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+      return;
+    }
+    const ms = dwell();
+    tick(ms);
+    timer = setTimeout(advance, ms);
+  }
+  const flash = $("flash");
+  let flashT = 0;
+  function flashAct(a) {
+    flash.querySelector("b").textContent = ACTS[a];
+    flash.classList.add("show");
+    clearTimeout(flashT);
+    flashT = setTimeout(() => flash.classList.remove("show"), 2800);
+  }
+  function setPlayUI() {
+    stage.classList.toggle("playing", playing);
+    playIcon.innerHTML = playing ? PAUSE : PLAY;
+    playText.textContent = playing ? "暂停" : last() ? "重播" : "播放";
+    btnPlay.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+  function play() {
+    if (last()) show(0, 0, "fwd");
+    else if (cur === 0 && step === 0 && !voiceOn) nextStep();
+    else if (voiceOn && clipKey === clipOf(cur, step) && !audio.ended && audio.currentTime > 0) { if (audio.paused) audio.play().catch(() => {}); }
+    else speak();
+    playing = true; setPlayUI(); arm(); seen(); musicOn();
+  }
+  function pause() { playing = false; clearTimeout(timer); tickBar.style.animation = "none"; audio.pause(); musicOff(last() ? 3 : 1); setPlayUI(); }
+
+  /* background music: a seamless loop that starts with the voice, whether the talk
+     plays itself or is stepped by hand, and dips while the voice speaks. Stepped by
+     hand, it fades out a while after the last clip ends. */
+  const MUS = 0.2, DUCK = 0.1, IDLE = 9000;
+  let actx = null, mgain = null, msrc = null, mbuf = null, mload = null, mwant = false, midle = 0;
+  function fade(v, sec) {
+    const t = actx.currentTime;
+    mgain.gain.cancelScheduledValues(t);
+    mgain.gain.setValueAtTime(mgain.gain.value, t);
+    mgain.gain.linearRampToValueAtTime(v, t + sec);
+  }
+  async function musicOn() {
+    if (!voiceOn) return;
+    mwant = true; clearTimeout(midle);
+    if (!actx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      actx = new C(); mgain = actx.createGain(); mgain.gain.value = 0; mgain.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume();
+    if (!mbuf) {
+      mload = mload || fetch("../music.m4a").then(r => r.arrayBuffer())
+        .then(b => new Promise((ok, no) => actx.decodeAudioData(b, ok, no))).then(b => { mbuf = b; }).catch(() => {});
+      await mload;
+      if (!mbuf || !mwant || !voiceOn) return;
+    }
+    if (!msrc) { msrc = actx.createBufferSource(); msrc.buffer = mbuf; msrc.loop = true; msrc.connect(mgain); msrc.start(); }
+    fade(audio.paused ? MUS : DUCK, 1.6);
+  }
+  function musicOff(sec) { mwant = false; clearTimeout(midle); if (actx) fade(0, sec); }
+  const musicIdle = () => { if (!playing) { clearTimeout(midle); midle = setTimeout(() => musicOff(3), IDLE); } };
+  audio.addEventListener("play", () => { if (mwant && msrc) fade(DUCK, 0.35); });
+  audio.addEventListener("ended", () => { if (mwant && msrc) { fade(MUS, 0.9); musicIdle(); } });
+  audio.addEventListener("error", () => { if (mwant) musicIdle(); });
+  function setSndUI() {
+    sndIcon.innerHTML = voiceOn ? SND_ON : SND_OFF;
+    btnSnd.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+    btnSnd.setAttribute("aria-label", voiceOn ? "声音开" : "声音关");
+    btnSnd.title = voiceOn ? "声音开：配音和音乐（M）" : "声音关（M）";
+  }
+  function toggleVoice() {
+    voiceOn = !voiceOn; voiceBad = false;
+    try { localStorage.setItem("agwd-voice", voiceOn ? "on" : "off"); } catch (e) { /* ignore */ }
+    setSndUI();
+    if (voiceOn) { speak(); if (playing) musicOn(); } else { audio.pause(); clipKey = ""; musicOff(0.4); }
+    arm();
+  }
+  const toggle = () => (playing ? pause() : play());
+  function seen() { if (++clicks >= 1) hint.classList.add("gone"); }
+
+  /* input */
+  let swiped = false;
+  stage.addEventListener("click", e => {
+    if (swiped) { swiped = false; return; }
+    const act = e.target.closest && e.target.closest("[data-act]");
+    if (act && act.dataset.act === "play") { play(); return; }
+    if (act && act.dataset.act === "replay") { show(0, 0, "fwd"); play(); return; }
+    next(); seen(); arm(); setPlayUI();
+  });
+  stage.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); next(); seen(); arm(); setPlayUI(); }
+  });
+  let tx0 = null, ty0 = 0;
+  stage.addEventListener("touchstart", e => { const t = e.changedTouches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (tx0 == null) return;
+    const t = e.changedTouches[0], dx = t.clientX - tx0, dy = t.clientY - ty0;
+    tx0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swiped = true; setTimeout(() => { swiped = false; }, 400);
+      if (dx < 0) next(); else prev();
+      seen(); arm(); setPlayUI();
+    }
+  }, { passive: true });
+  btnNext.addEventListener("click", () => { next(); seen(); arm(); setPlayUI(); });
+  btnPrev.addEventListener("click", () => { prev(); arm(); setPlayUI(); });
+  btnPlay.addEventListener("click", toggle);
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    const onButton = /BUTTON|SUMMARY|A/.test(tag);
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !onButton)) { e.preventDefault(); next(); seen(); arm(); setPlayUI(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); arm(); setPlayUI(); }
+    else if (e.key === "Home") { show(0, 0, "fwd"); arm(); setPlayUI(); }
+    else if (e.key === "End") { show(SCENES.length - 1, SCENES[SCENES.length - 1].steps.length - 1, "back"); pause(); }
+    else if (e.key === "p" || e.key === "P") toggle();
+    else if (e.key === "m" || e.key === "M") toggleVoice();
+    else if (e.key === "c" || e.key === "C") toggleSubs();
+  });
+
+  /* full screen */
+  const player = document.getElementById("player"), btnFs = document.getElementById("fs");
+  const FS_ON = 'Full screen', FS_OFF = 'Exit full screen';
+  const fsIcon = on => on
+    ? '<path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  const setFs = on => {
+    player.classList.toggle("fs", on);
+    document.documentElement.classList.toggle("fs-lock", on);
+    btnFs.setAttribute("aria-label", on ? FS_OFF : FS_ON);
+    btnFs.setAttribute("aria-pressed", on ? "true" : "false");
+    btnFs.querySelector("svg").innerHTML = fsIcon(on);
+  };
+  const toggleFs = () => {
+    const on = !player.classList.contains("fs");
+    if (on) {
+      setFs(true);
+      if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+      else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+    } else {
+      setFs(false);
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    stage.focus({ preventScroll: true });
+  };
+  const onFsChange = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  btnFs.addEventListener("click", toggleFs);
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")) return;
+    if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFs(); }
+    else if (e.key === "Escape" && player.classList.contains("fs") && !document.fullscreenElement) setFs(false);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && playing) pause(); });
+  const fromHash = () => {
+    const id = location.hash.replace(/^#/, "");
+    const i = SCENES.findIndex(sc => sc.id === id);
+    return i < 0 ? 0 : i;
+  };
+  window.addEventListener("hashchange", () => { const i = fromHash(); if (i !== cur) { show(i, 0, "fwd"); arm(); } });
+
+  btnSnd.addEventListener("click", toggleVoice);
+  setSndUI();
+  show(fromHash(), 0, "fwd");
+  setPlayUI();
+})();
+</script>
+</body>
+</html>
